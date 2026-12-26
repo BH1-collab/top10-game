@@ -566,6 +566,28 @@
       "call of duty": "كول أوف ديوتي"
     };
 
+    const EXTRA_ALIASES = {
+      "قراند": "قراند 5",
+      "قراند 5": "قراند 5",
+      "قراند ٥": "قراند 5",
+      "gta": "قراند 5",
+      "gta5": "قراند 5",
+      "gtav": "قراند 5",
+      "فورت": "فورتنايت",
+      "فورت نايت": "فورتنايت",
+      "كود": "كول أوف ديوتي",
+      "cod": "كول أوف ديوتي",
+      "فيفا": "إي إيه إف سي",
+      "eafc": "إي إيه إف سي",
+      "fc27": "إي إيه إف سي",
+      "ماين": "ماينكرافت",
+      "ماين كرافت": "ماينكرافت",
+      "ريد ديد": "ريد ديد ريدمبشن 2",
+      "قود اوف وور": "قود أوف وار",
+      "الدن رينق": "إلدن رينغ",
+      "الدن رينج": "إلدن رينغ"
+    };
+
     function createGamingLists50PerLevel() {
       const generated = [];
       let idCounter = 500;
@@ -642,8 +664,12 @@
       $("guessInput").focus();
     }
 
+    function normalizeArabicDigits(s) {
+      return String(s || "").replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632));
+    }
+
     function normalize(s) {
-      return String(s || "")
+      return normalizeArabicDigits(s)
         .toLowerCase()
         .replace(/[أإآ]/g, "ا")
         .replace(/ة/g, "ه")
@@ -652,9 +678,63 @@
         .trim();
     }
 
-    function normalizeGuess(s) {
-      const n = normalize(s);
-      return ALIASES[n] ? normalize(ALIASES[n]) : n;
+    function deepNormalize(s) {
+      return normalizeArabicDigits(s)
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}\s]/gu, " ")
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي")
+        .replace(/ؤ/g, "و")
+        .replace(/ئ/g, "ي")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function levenshtein(a, b) {
+      const m = a.length;
+      const n = b.length;
+      if (m === 0) return n;
+      if (n === 0) return m;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(
+            dp[i - 1][j] + 1,
+            dp[i][j - 1] + 1,
+            dp[i - 1][j - 1] + cost
+          );
+        }
+      }
+      return dp[m][n];
+    }
+
+    function isAnswerMatch(guessRaw, itemRaw) {
+      const g = deepNormalize(guessRaw);
+      const target = deepNormalize(itemRaw);
+      if (!g || !target) return false;
+
+      const mergedAliases = { ...ALIASES, ...EXTRA_ALIASES };
+      const mappedGuess = mergedAliases[g] ? deepNormalize(mergedAliases[g]) : g;
+
+      if (target === mappedGuess || target.includes(mappedGuess)) return true;
+      if (g.length >= 4 && target.includes(g)) return true;
+
+      const maxTypos = target.length >= 10 ? 2 : 1;
+      if (levenshtein(mappedGuess, target) <= 1) return true;
+
+      const targetWords = target.split(" ");
+      for (const w of targetWords) {
+        if (w.length >= 4 && levenshtein(mappedGuess, w) <= 1) return true;
+        if (mappedGuess.length >= 5 && Math.abs(mappedGuess.length - w.length) <= maxTypos) {
+          if (levenshtein(mappedGuess, w) <= 1) return true;
+        }
+      }
+
+      return false;
     }
 
     function renderDots(container, count, max = 3) {
@@ -772,11 +852,11 @@
 
     $("guessForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      const val = normalizeGuess($("guessInput").value);
-      if (!val) return;
+      const raw = $("guessInput").value;
+      if (!deepNormalize(raw)) return;
       const list = currentList();
       const idx = list.items.findIndex(
-        (item, i) => !state.found.includes(i) && !state.revealed.includes(i) && normalize(item).includes(val)
+        (item, i) => !state.found.includes(i) && !state.revealed.includes(i) && isAnswerMatch(raw, item)
       );
       if (idx !== -1) {
         state.found.push(idx);
