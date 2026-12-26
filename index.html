@@ -646,22 +646,52 @@
       return FALLBACK.find((x) => x.id === state.currentId) || FALLBACK[0];
     }
 
+    function resetScores() {
+      state.p1Score = 0;
+      state.p2Score = 0;
+      state.p1Mistakes = 0;
+      state.p2Mistakes = 0;
+      state.mistakes = 0;
+      state.turn = 1;
+    }
+
     function selectListFromLibrary(id) {
       const target = FALLBACK.find((x) => x.id === id);
       if (!target) return;
       state.currentId = target.id;
       state.found = [];
       state.revealed = [];
-      state.mistakes = 0;
-      state.turn = 1;
-      state.p1Mistakes = 0;
-      state.p2Mistakes = 0;
+      resetScores();
       $("topicTitle").textContent = target.title;
       $("topicCat").textContent = target.category;
       $("guessInput").value = "";
-      $("toast").textContent = `تم اختيار: ${target.title}`;
+      $("toast").textContent = `تم اختيار: ${target.title} (تم تصفير النقاط)`;
       renderAll();
       $("guessInput").focus();
+    }
+
+    function checkAndHandleRoundEnd() {
+      const list = currentList();
+      const totalDone = state.found.length + state.revealed.length;
+      const roundFinishedByAnswers = totalDone >= list.items.length;
+      const roundFinishedByMistakes =
+        state.mode === "vs"
+          ? (state.p1Mistakes >= 3 && state.p2Mistakes >= 3) || state.mistakes >= 3
+          : state.mistakes >= 3;
+
+      if (roundFinishedByAnswers || roundFinishedByMistakes) {
+        const winnerText =
+          state.mode === "vs"
+            ? state.p1Score > state.p2Score
+              ? `فاز ${$("p1Input").value || "اللاعب 1"}`
+              : state.p2Score > state.p1Score
+              ? `فاز ${$("p2Input").value || "اللاعب 2"}`
+              : "تعادل"
+            : "انتهت الجولة";
+
+        $("toast").textContent = `${winnerText} — تم تصفير النقاط للجولة القادمة`;
+        resetScores();
+      }
     }
 
     function normalizeArabicDigits(s) {
@@ -871,13 +901,18 @@
         state.turn = state.turn === 1 ? 2 : 1;
       }
       $("guessInput").value = "";
+      checkAndHandleRoundEnd();
       renderAll();
     });
 
     $("hintBtn").onclick = () => {
       const list = currentList();
       const idx = list.items.findIndex((_, i) => !state.found.includes(i) && !state.revealed.includes(i));
-      if (idx !== -1) { state.revealed.push(idx); renderSlots(); }
+      if (idx !== -1) {
+        state.revealed.push(idx);
+        checkAndHandleRoundEnd();
+        renderAll();
+      }
     };
 
     $("revealBtn").onclick = () => {
@@ -885,7 +920,8 @@
       list.items.forEach((_, i) => {
         if (!state.found.includes(i) && !state.revealed.includes(i)) state.revealed.push(i);
       });
-      renderSlots();
+      checkAndHandleRoundEnd();
+      renderAll();
     };
 
     $("resetBtn").onclick = () => selectListFromLibrary(state.currentId);
