@@ -3,524 +3,746 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TOP 10 - مكتبة القوائم</title>
+  <title>TOP 10 — مكتبة القوائم</title>
   <style>
     :root {
-      --bg: #0b0714;
-      --panel: #150e26;
-      --panel-2: #1f1438;
-      --border: #372363;
+      --bg-main: #07050c;
+      --bg-grid: rgba(168, 85, 247, 0.08);
+      --panel: #100b1a;
+      --panel-2: #171026;
+      --border: rgba(168, 85, 247, 0.35);
+      --purple: #7c3aed;
+      --purple-glow: #a855f7;
       --text: #f5f3ff;
-      --muted: #a79bc7;
-      --accent: #7c3aed;
-      --accent-2: #22c55e;
-      --danger: #ef4444;
+      --muted: #a78bfa;
+      --ok: #22c55e;
+      --bad: #f43f5e;
+      --warn: #f59e0b;
+      --stat: #38bdf8;
+      --opinion: #c084fc;
     }
-
-    * { box-sizing: border-box; }
-
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
-      background: var(--bg);
-      color: var(--text);
       min-height: 100vh;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(124, 58, 237, 0.18), transparent 45%),
+        linear-gradient(var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px),
+        var(--bg-main);
+      background-size: auto, 32px 32px, 32px 32px, auto;
+      color: var(--text);
+      padding: 18px 14px 48px;
+    }
+    .err-bar {
+      display: none;
+      max-width: 1420px;
+      margin: 0 auto 12px;
+      background: rgba(244, 63, 94, 0.16);
+      color: #fecdd3;
+      border: 1px solid var(--bad);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .wrap {
+      max-width: 1420px;
+      margin: 0 auto;
       display: flex;
       flex-direction: column;
+      gap: 14px;
     }
-
     .topbar {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 20px;
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .layout {
-      display: grid;
-      grid-template-columns: 340px 1fr;
-      gap: 16px;
-      padding: 16px;
-      flex: 1;
-      max-width: 1500px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    .sidebar {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      max-height: calc(100vh - 96px);
-      overflow-y: auto;
-    }
-
-    .search-input, .answer-input {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      outline: none;
-    }
-
-    .filters {
-      display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .chip {
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
       border: 1px solid var(--border);
+      border-radius: 18px;
+      background: rgba(16, 11, 26, 0.92);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    .brand { font-weight: 900; font-size: 1.15rem; color: #fff; }
+    .modes {
+      display: flex;
+      gap: 6px;
       background: var(--panel-2);
-      color: var(--text);
-      padding: 5px 10px;
+      padding: 4px;
       border-radius: 999px;
-      font-size: 12px;
+      border: 1px solid var(--border);
+    }
+    .modes button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 15px;
+      border-radius: 999px;
       cursor: pointer;
+      font-weight: 700;
+      transition: 0.15s;
+    }
+    .modes button.active {
+      background: linear-gradient(135deg, var(--purple), var(--purple-glow));
+      color: #fff;
+      box-shadow: 0 0 16px rgba(168, 85, 247, 0.45);
+    }
+    .stats { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.88rem; color: var(--muted); }
+    .pill {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-weight: 700;
     }
 
-    .chip.active {
-      background: var(--accent);
-      border-color: var(--accent);
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 16px;
+      align-items: start;
+    }
+    .game-col {
+      order: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .library-col {
+      order: 2;
+      position: sticky;
+      top: 18px;
+      max-height: calc(100vh - 36px);
+      overflow: auto;
+    }
+    @media (max-width: 1020px) {
+      .workspace { grid-template-columns: 1fr; }
+      .game-col { order: 1; }
+      .library-col { order: 2; position: static; max-height: none; }
     }
 
-    .list-item {
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+    }
+
+    .vs-section { display: none; flex-direction: column; gap: 10px; }
+    .vs-section.show { display: flex; }
+    .vs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 720px) { .vs-grid { grid-template-columns: 1fr; } }
+
+    .player-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: 0.2s;
+    }
+    .player-box.active {
+      border-color: var(--purple-glow);
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.3);
+      background: rgba(124, 58, 237, 0.16);
+    }
+    .player-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .player-name {
+      border: 1px solid transparent;
+      background: transparent;
+      color: #fff;
+      font-weight: 800;
+      font-size: 1rem;
+      width: 170px;
+      padding: 2px 6px;
+      border-radius: 8px;
+    }
+    .player-name:focus { outline: none; border-color: var(--purple-glow); background: rgba(0, 0, 0, 0.25); }
+    .turn-tag {
+      display: none;
+      background: linear-gradient(135deg, var(--purple), var(--purple-glow));
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .player-box.active .turn-tag { display: inline-block; }
+    .player-bottom { display: flex; align-items: center; justify-content: space-between; font-size: 0.9rem; color: var(--muted); font-weight: 700; }
+    .dots { display: flex; gap: 5px; }
+    .dot {
+      width: 20px; height: 20px; border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.35);
+      font-size: 0.72rem;
+      display: grid; place-items: center;
+      font-weight: 800;
+    }
+    .dot.hit { background: rgba(244, 63, 94, 0.24); color: #fda4af; border-color: var(--bad); }
+
+    .rule-row { display: flex; justify-content: center; }
+    .rule-toggle {
+      border: 1px solid var(--border);
+      background: rgba(124, 58, 237, 0.22);
+      color: #f3e8ff;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .rule-toggle:hover { border-color: var(--purple-glow); background: rgba(124, 58, 237, 0.36); }
+
+    .topic-card { text-align: center; }
+    .cat-chip {
+      display: inline-block;
+      background: rgba(124, 58, 237, 0.25);
+      color: #e9d5ff;
+      border: 1px solid var(--border);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .meta-badges {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .badge-diff {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      border: 1px solid transparent;
+    }
+    .diff-easy { color: var(--ok); background: rgba(34, 197, 94, 0.14); border-color: rgba(34, 197, 94, 0.38); }
+    .diff-medium { color: var(--warn); background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.38); }
+    .diff-hard { color: var(--bad); background: rgba(244, 63, 94, 0.14); border-color: rgba(244, 63, 94, 0.38); }
+    .type-stat { color: var(--stat); background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.38); }
+    .type-opinion { color: var(--opinion); background: rgba(192, 132, 252, 0.14); border-color: rgba(192, 132, 252, 0.38); }
+    .topic-title { margin: 0; font-size: 1.55rem; font-weight: 900; color: #fff; }
+
+    .guess-row { display: flex; gap: 10px; align-items: center; }
+    .guess-row input, .search-box {
       width: 100%;
-      text-align: right;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: #fff;
+      border-radius: 12px;
+      padding: 12px 15px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .guess-row input:focus, .search-box:focus {
+      border-color: var(--purple-glow);
+      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2);
+    }
+    .btn-purple {
+      border: 0;
+      background: linear-gradient(135deg, var(--purple), var(--purple-glow));
+      color: #fff;
+      font-weight: 800;
+      padding: 12px 22px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 0 16px rgba(147, 51, 234, 0.35);
+      white-space: nowrap;
+    }
+    .btn-ghost {
       border: 1px solid var(--border);
       background: var(--panel-2);
       color: var(--text);
+      padding: 10px 16px;
       border-radius: 12px;
-      padding: 12px;
+      font-weight: 700;
       cursor: pointer;
-      transition: 0.15s ease;
     }
+    .btn-ghost:hover { border-color: var(--purple-glow); }
 
-    .list-item:hover {
-      border-color: #9f67ff;
-      transform: translateY(-1px);
-    }
-
-    .list-item.active {
-      border-color: #a855f7;
-      box-shadow: 0 0 0 1px #a855f7 inset;
-      background: #2a194d;
-    }
-
-    .list-meta {
+    .meta-line {
       display: flex;
       justify-content: space-between;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    .list-title {
-      font-weight: 700;
-      font-size: 15px;
-      margin-bottom: 6px;
-    }
-
-    .badges {
-      display: flex;
-      gap: 6px;
+      align-items: center;
       flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--muted);
     }
+    .toast { text-align: center; min-height: 24px; font-weight: 800; font-size: 0.95rem; color: var(--muted); }
 
-    .badge {
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 6px;
-      background: rgba(124, 58, 237, 0.25);
-      border: 1px solid rgba(167, 139, 250, 0.35);
-    }
-
-    .main {
-      background: var(--panel);
+    .slots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 720px) { .slots { grid-template-columns: 1fr; } }
+    .slot {
+      background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 24px;
+      padding: 13px 16px;
       display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    .center-header {
-      text-align: center;
-      display: flex;
-      flex-direction: column;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
+      font-weight: 700;
     }
-
-    .center-header h1 {
-      margin: 0;
-      font-size: 28px;
-    }
-
-    .input-row {
-      display: flex;
-      gap: 10px;
-      max-width: 720px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    .btn {
-      border: none;
-      border-radius: 10px;
-      padding: 10px 16px;
-      background: var(--accent);
+    .slot.found { border-color: var(--ok); background: rgba(34, 197, 94, 0.12); box-shadow: 0 0 16px rgba(34, 197, 94, 0.18); }
+    .slot.revealed { border-color: var(--warn); background: rgba(245, 158, 11, 0.12); }
+    .rank-badge {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: var(--purple);
       color: #fff;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn.secondary {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-    }
-
-    .status-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 14px;
-      color: var(--muted);
-    }
-
-    .board {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
-    .slot {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 12px 14px;
-      border-radius: 10px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-    }
-
-    .slot-num {
-      width: 28px;
-      height: 28px;
-      border-radius: 7px;
-      background: var(--accent);
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-      font-size: 13px;
+      display: grid; place-items: center;
+      font-size: 0.85rem; font-weight: 800;
       flex-shrink: 0;
     }
 
-    .slot-answer {
+    .footer-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 4px; }
+
+    .library-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .library-head h2 { margin: 0; font-size: 1.1rem; color: #fff; }
+    .search-box { margin-bottom: 10px; padding: 10px 13px; font-size: 0.92rem; }
+    .cat-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .cat-pill {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
       font-weight: 700;
-      letter-spacing: 1px;
+      cursor: pointer;
     }
-
-    .slot.revealed {
-      border-color: var(--accent-2);
-      background: rgba(34, 197, 94, 0.14);
-    }
-
-    .controls {
+    .cat-pill.active { background: var(--purple); color: #fff; border-color: var(--purple-glow); }
+    .lib-grid { display: flex; flex-direction: column; gap: 8px; }
+    .lib-card {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      border-radius: 14px;
+      padding: 11px 13px;
+      cursor: pointer;
       display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 6px;
+      flex-direction: column;
+      gap: 6px;
     }
-
-    @media (max-width: 900px) {
-      .layout { grid-template-columns: 1fr; }
-      .board { grid-template-columns: 1fr; }
-    }
+    .lib-card:hover { border-color: rgba(168, 85, 247, 0.65); }
+    .lib-card.active { border-color: var(--purple-glow); box-shadow: 0 0 14px rgba(168, 85, 247, 0.25); }
+    .lib-card-top { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--muted); font-weight: 700; }
+    .lib-card strong { font-size: 0.92rem; line-height: 1.35; color: #fff; }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <strong>⚡ TOP 10 - مكتبة القوائم</strong>
-    <span id="totalCount">القوائم: 0</span>
-  </header>
+  <div class="err-bar" id="errBar"></div>
 
-  <div class="layout">
-    <!-- الشريط الجانبي (اليسار في العرض البصري عبر grid/RTL) -->
-    <aside class="sidebar">
-      <div class="status-bar">
-        <strong>مكتبة القوائم</strong>
-        <span id="shownCount">عرض 0</span>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">⚡ TOP 10 • مكتبة القوائم</div>
+      <div class="modes" id="modesBar">
+        <button type="button" data-mode="solo">فردي</button>
+        <button type="button" class="active" data-mode="vs">ضد خويك</button>
+        <button type="button" data-mode="online">أون لاين</button>
       </div>
+      <div class="stats">
+        <div class="pill" id="countPill">القوائم: 56</div>
+        <div class="pill" id="soundBtn" style="cursor:pointer;">🔊 الصوت: شغال</div>
+      </div>
+    </header>
 
-      <input id="searchInput" class="search-input" type="search" placeholder="ابحث في المكتبة..." />
+    <div class="workspace">
+      <div class="game-col">
+        <section class="panel vs-section show" id="vsSection">
+          <div class="vs-grid">
+            <div class="player-box active" id="p1Box">
+              <div class="player-top">
+                <input class="player-name" id="p1Input" value="خالد دحلان" />
+                <span class="turn-tag">الدور</span>
+              </div>
+              <div class="player-bottom">
+                <span id="p1ScoreText">النقاط: 0</span>
+                <div class="dots" id="p1Dots"></div>
+              </div>
+            </div>
+            <div class="player-box" id="p2Box">
+              <div class="player-top">
+                <input class="player-name" id="p2Input" value="اللاعب 2" />
+                <span class="turn-tag">الدور</span>
+              </div>
+              <div class="player-bottom">
+                <span id="p2ScoreText">النقاط: 0</span>
+                <div class="dots" id="p2Dots"></div>
+              </div>
+            </div>
+          </div>
+          <div class="rule-row">
+            <button type="button" class="rule-toggle" id="ruleToggleBtn">
+              القاعدة: <strong id="ruleLabel">تبديل الدور دائماً</strong>
+            </button>
+          </div>
+        </section>
 
-      <div class="filters" id="categoryFilters"></div>
-
-      <div id="listsContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
-    </aside>
-
-    <!-- منطقة اللعب في المنتصف -->
-    <main class="main">
-      <section class="center-header">
-        <div class="badges">
-          <span class="badge" id="centerCategory">-</span>
-          <span class="badge" id="centerLevel">المستوى: -</span>
-          <span class="badge" id="centerType">النوع: -</span>
+        <div class="panel topic-card">
+          <span class="cat-chip" id="topicCat">كرة القدم</span>
+          <div class="meta-badges" id="topicMetaBadges"></div>
+          <h1 class="topic-title" id="topicTitle">أفضل 10 لاعبين في تاريخ كرة القدم</h1>
         </div>
-        <h1 id="centerTitle">اختر قائمة من اليسار</h1>
-      </section>
 
-      <form class="input-row" id="guessForm">
-        <input id="guessInput" class="answer-input" type="text" placeholder="اكتب إجابتك هنا..." autocomplete="off" />
-        <button class="btn" type="submit">تحقق</button>
-      </form>
+        <form class="guess-row" id="guessForm">
+          <input id="guessInput" placeholder="اكتب إجابتك هنا..." autocomplete="off" />
+          <button type="submit" class="btn-purple">خمّن</button>
+        </form>
 
-      <div class="status-bar">
-        <span id="mistakesText">الأخطاء (0/3)</span>
-        <span id="foundText">وجدت 0 من 10</span>
+        <div class="meta-line">
+          <div id="foundText">وجدت 0 من 10</div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span id="soloErrLabel">الأخطاء (0/3)</span>
+            <div class="dots" id="soloDots"></div>
+          </div>
+        </div>
+
+        <div class="toast" id="toast"></div>
+
+        <div class="slots" id="slotsGrid"></div>
+
+        <div class="footer-actions">
+          <button type="button" class="btn-ghost" id="hintBtn">تلميح</button>
+          <button type="button" class="btn-ghost" id="revealBtn">كشف الباقي</button>
+          <button type="button" class="btn-ghost" id="resetBtn">إعادة الجولة</button>
+          <button type="button" class="btn-purple" id="randomBtn">عشوائي</button>
+        </div>
       </div>
 
-      <section class="board" id="answersBoard"></section>
-
-      <div class="controls">
-        <button class="btn secondary" id="hintBtn" type="button">تلميح</button>
-        <button class="btn secondary" id="revealBtn" type="button">كشف الباقي</button>
-        <button class="btn secondary" id="resetBtn" type="button">إعادة الجولة</button>
-        <button class="btn" id="randomBtn" type="button">عشوائي</button>
-      </div>
-    </main>
+      <aside class="panel library-col">
+        <div class="library-head">
+          <h2>مكتبة القوائم</h2>
+          <span style="color:var(--muted);font-size:0.84rem;font-weight:700;" id="libSummary"></span>
+        </div>
+        <input class="search-box" id="searchInput" placeholder="ابحث في المكتبة..." />
+        <div class="cat-pills" id="catPills"></div>
+        <div class="cat-pills" id="diffPills"></div>
+        <div class="lib-grid" id="libGrid"></div>
+      </aside>
+    </div>
   </div>
 
   <script>
-    const LISTS = [
-      {
-        id: 101,
-        title: "توب 10 في الألعاب — قائمة #101",
-        category: "الألعاب",
-        level: "متوسط",
-        type: "رأي",
-        answers: ["ماينكرافت", "GTA V", "زيلدا", "إلدن رينغ", "ريد ديد 2", "ويتشر 3", "فورتنايت", "ماريو كارت", "دارك سولز", "بورتال 2"]
-      },
-      {
-        id: 102,
-        title: "أفضل 10 لاعبين في تاريخ كرة القدم",
-        category: "كرة القدم",
-        level: "سهل",
-        type: "رأي",
-        answers: ["ميسي", "رونالدو", "بيليه", "مارادونا", "زيدان", "رونالدينيو", "كرويف", "الظاهرة رونالدو", "مالديني", "مودريتش"]
-      },
-      {
-        id: 103,
-        title: "أفضل 10 مهاجمين في التاريخ",
-        category: "كرة القدم",
-        level: "سهل",
-        type: "رأي",
-        answers: ["رونالدو البرازيلي", "كريستيانو رونالدو", "ميسي", "بيليه", "غيرد مولر", "فان باستن", "هنري", "ليفاندوفسكي", "سواريز", "بنزيما"]
-      },
-      {
-        id: 104,
-        title: "أفضل 10 أندية في تاريخ كرة القدم",
-        category: "كرة القدم",
-        level: "سهل",
-        type: "رأي",
-        answers: ["ريال مدريد", "برشلونة", "بايرن ميونخ", "ميلان", "ليفربول", "مانشستر يونايتد", "يوفنتوس", "أياكس", "إنتر ميلان", "أرسنال"]
-      },
-      {
-        id: 105,
-        title: "أكثر 10 أندية فوزاً بدوري أبطال أوروبا",
-        category: "كرة القدم",
-        level: "سهل",
-        type: "إحصائي",
-        answers: ["ريال مدريد", "ميلان", "بايرن ميونخ", "ليفربول", "برشلونة", "أياكس", "إنتر ميلان", "مانشستر يونايتد", "يوفنتوس", "بنفيكا"]
+    window.addEventListener("error", (e) => {
+      const bar = document.getElementById("errBar");
+      if (bar) {
+        bar.style.display = "block";
+        bar.textContent = `خطأ في الصفحة: ${e.message} (السطر ${e.lineno || "?"})`;
       }
+    });
+
+    const STORAGE_KEY = "top10_dark_purple_v3";
+    const DIFF_LABELS = { easy: "سهل", medium: "متوسط", hard: "صعب" };
+    const TYPE_LABELS = { stat: "إحصائي", opinion: "رأي" };
+
+    const FOOTBALL_50 = [
+      { id: 101, category: "كرة القدم", group: "اللاعبون والأساطير", difficulty: "easy", type: "opinion", title: "أفضل 10 لاعبين في تاريخ كرة القدم", items: ["بيليه", "ليونيل ميسي", "كريستيانو رونالدو", "دييغو مارادونا", "يوهان كرويف", "زين الدين زيدان", "رونالدو نازاريو", "ألفريدو دي ستيفانو", "فرانز بيكنباور", "رونالدينيو"], extraAccepted: ["ميشيل بلاتيني", "أندريس إنييستا", "تشافي", "باولو مالديني"] },
+      { id: 102, category: "كرة القدم", group: "اللاعبون والأساطير", difficulty: "easy", type: "opinion", title: "أفضل 10 مهاجمين في التاريخ", items: ["رونالدو نازاريو", "كريستيانو رونالدو", "ليونيل ميسي", "غيرد مولر", "ماركو فان باستن", "روماريو", "تييري هنري", "لويس سواريز", "روبرت ليفاندوفسكي", "كريم بنزيما"] },
+      { id: 103, category: "كرة القدم", group: "اللاعبون والأساطير", difficulty: "medium", type: "opinion", title: "أفضل 10 حراس مرمى في التاريخ", items: ["ليف ياشين", "جانلويجي بوفون", "مانويل نوير", "إيكر كاسياس", "بيتر شمايكل", "أوليفر كان", "دينو زوف", "إدوين فان دير سار", "غوردون بانكس", "تيبو كورتوا"] },
+      { id: 104, category: "كرة القدم", group: "اللاعبون والأساطير", difficulty: "medium", type: "opinion", title: "أفضل 10 لاعبي وسط في التاريخ", items: ["تشافي هيرنانديز", "أندريس إنييستا", "زين الدين زيدان", "لوكا مودريتش", "أندريا بيرلو", "توني كروس", "بول سكولز", "ستيفن جيرارد", "ميشيل بلاتيني", "كيفن دي بروين"] },
+      { id: 105, category: "كرة القدم", group: "اللاعبون والأساطير", difficulty: "medium", type: "opinion", title: "أفضل 10 مدافعين في التاريخ", items: ["باولو مالديني", "فرانز بيكنباور", "فابيو كانافارو", "سيرخيو راموس", "أليساندرو نيستا", "كارليس بويول", "كافو", "روبرتو كارلوس", "فيرجيل فان دايك", "فيليب لام"] },
+      { id: 106, category: "كرة القدم", group: "اللاعبون والأساطير", difficulty: "medium", type: "opinion", title: "أفضل 10 لاعبين مهارة ومراوغة", items: ["رونالدينيو", "ليونيل ميسي", "دييغو مارادونا", "نيمار", "كريستيانو رونالدو", "غارينشيا", "جاي جاي أوكوتشا", "إدين هازارد", "فرانك ريبيري", "فينيسيوس جونيور"] },
+      { id: 107, category: "كرة القدم", group: "اللاعبون والأساطير", difficulty: "hard", type: "opinion", title: "أفضل 10 لاعبين في تنفيذ الركلات الحرة", items: ["جونينيو برنامبوكانو", "ليونيل ميسي", "ديفيد بيكهام", "سينيشا ميهايلوفيتش", "روبرتو كارلوس", "أندريا بيرلو", "كريستيانو رونالدو", "أليساندرو ديل بييرو", "زيكو", "ميراليم بيانيتش"] },
+      { id: 108, category: "كرة القدم", group: "اللاعبون والأساطير", difficulty: "hard", type: "opinion", title: "أفضل 10 لاعبين في تنفيذ ضربات الجزاء", items: ["كريستيانو رونالدو", "مات لو تيسييه", "روبرت ليفاندوفسكي", "آلان شيرر", "ليونيل ميسي", "غايزكا مندييتا", "ماريو بالوتيللي", "هاري كين", "فرانك لامبارد", "جورجينيو"] },
+      { id: 109, category: "كرة القدم", group: "اللاعبون والأساطير", difficulty: "hard", type: "opinion", title: "أفضل 10 لاعبين صناعةً للأهداف", items: ["ليونيل ميسي", "كيفن دي بروين", "تشافي هيرنانديز", "مسعود أوزيل", "أندريس إنييستا", "توماس مولر", "يوهان كرويف", "ديفيد بيكهام", "زين الدين زيدان", "سيسك فابريغاس"] },
+      { id: 110, category: "كرة القدم", group: "اللاعبون والأساطير", difficulty: "hard", type: "opinion", title: "أفضل 10 لاعبين شباب في العالم", items: ["لامين يامال", "جود بيلينغهام", "فلوريان فيرتز", "جمال موسيالا", "باو كوبارسي", "أردا غولر", "إندريك", "إيثان نوانيري", "إستيفاو", "كينان يلدز"] },
+      { id: 111, category: "كرة القدم", group: "الأندية والبطولات", difficulty: "easy", type: "opinion", title: "أفضل 10 أندية في تاريخ كرة القدم", items: ["ريال مدريد", "برشلونة", "بايرن ميونخ", "ميلان", "ليفربول", "مانشستر يونايتد", "يوفنتوس", "أياكس", "إنتر ميلان", "بوكا جونيورز"] },
+      { id: 112, category: "كرة القدم", group: "الأندية والبطولات", difficulty: "easy", type: "stat", title: "أكثر 10 أندية فوزاً بدوري أبطال أوروبا", items: ["ريال مدريد", "ميلان", "بايرن ميونخ", "ليفربول", "برشلونة", "أياكس", "إنتر ميلان", "مانشستر يونايتد", "يوفنتوس", "بنفيكا"] },
+      { id: 113, category: "كرة القدم", group: "الأندية والبطولات", difficulty: "medium", type: "opinion", title: "أفضل 10 أندية من حيث الشعبية الجماهيرية", items: ["ريال مدريد", "برشلونة", "مانشستر يونايتد", "ليفربول", "بايرن ميونخ", "أرسنال", "باريس سان جيرمان", "يوفنتوس", "الهلال", "الأهلي المصري"] },
+      { id: 114, category: "كرة القدم", group: "الأندية والبطولات", difficulty: "easy", type: "opinion", title: "أفضل 10 أندية في الدوري الإنجليزي", items: ["مانشستر يونايتد", "ليفربول", "أرسنال", "تشيلسي", "مانشستر سيتي", "توتنهام", "إيفرتون", "أستون فيلا", "نيوكاسل", "ليستر سيتي"] },
+      { id: 115, category: "كرة القدم", group: "الأندية والبطولات", difficulty: "easy", type: "opinion", title: "أفضل 10 أندية في الدوري الإسباني", items: ["ريال مدريد", "برشلونة", "أتلتيكو مدريد", "فالنسيا", "إشبيلية", "أتلتيك بيلباو", "ريال سوسيداد", "ديبورتيفو لاكورونيا", "فياريال", "ريال بيتيس"] },
+      { id: 116, category: "كرة القدم", group: "الأندية والبطولات", difficulty: "easy", type: "opinion", title: "أفضل 10 أندية في الدوري الإيطالي", items: ["يوفنتوس", "ميلان", "إنتر ميلان", "روما", "نابولي", "لاتسيو", "فيورنتينا", "بارما", "تورينو", "أتالانتا"] },
+      { id: 117, category: "كرة القدم", group: "الأندية والبطولات", difficulty: "easy", type: "opinion", title: "أفضل 10 أندية في الدوري الألماني", items: ["بايرن ميونخ", "بوروسيا دورتموند", "هامبورغ", "فيردر بريمن", "شتوتغارت", "بوروسيا مونشنغلادباخ", "باير ليفركوزن", "شالكه", "كولن", "آينتراخت فرانكفورت"] },
+      { id: 118, category: "كرة القدم", group: "الأندية والبطولات", difficulty: "medium", type: "opinion", title: "أفضل 10 أندية عربية في التاريخ", items: ["الأهلي المصري", "الهلال السعودي", "الزمالك", "الترجي التونسي", "الوداد المغربي", "الرجاء المغربي", "الاتحاد السعودي", "النصر السعودي", "العين الإماراتي", "النجم الساحلي"] },
+      { id: 119, category: "كرة القدم", group: "الأندية والبطولات", difficulty: "hard", type: "stat", title: "أفضل 10 أندية حققت الثلاثية", items: ["سلتيك", "أياكس", "أيندهوفن", "مانشستر يونايتد", "برشلونة", "إنتر ميلان", "بايرن ميونخ", "مانشستر سيتي", "الأهلي المصري", "باريس سان جيرمان"] },
+      { id: 120, category: "كرة القدم", group: "الأندية والبطولات", difficulty: "medium", type: "opinion", title: "أفضل 10 ملاعب كرة قدم في العالم", items: ["سانتياغو برنابيو", "كامب نو", "أنفيلد", "أولد ترافورد", "أليانز أرينا", "سان سيرو", "ويمبلي", "سيغنال إيدونا بارك", "بومبونيرا", "ماراكانا"] },
+      { id: 121, category: "كرة القدم", group: "المنتخبات وكأس العالم", difficulty: "easy", type: "opinion", title: "أفضل 10 منتخبات في تاريخ كرة القدم", items: ["البرازيل", "ألمانيا", "الأرجنتين", "إيطاليا", "فرنسا", "إسبانيا", "هولندا", "إنجلترا", "أوروغواي", "البرتغال"] },
+      { id: 122, category: "كرة القدم", group: "المنتخبات وكأس العالم", difficulty: "easy", type: "stat", title: "أكثر 10 منتخبات فوزاً بكأس العالم", items: ["البرازيل", "ألمانيا", "إيطاليا", "الأرجنتين", "فرنسا", "أوروغواي", "إنجلترا", "إسبانيا", "هولندا", "كرواتيا"] },
+      { id: 123, category: "كرة القدم", group: "المنتخبات وكأس العالم", difficulty: "medium", type: "opinion", title: "أفضل 10 لاعبين في تاريخ كأس العالم", items: ["بيليه", "ليونيل ميسي", "دييغو مارادونا", "رونالدو نازاريو", "ميروسلاف كلوزه", "فرانز بيكنباور", "زين الدين زيدان", "غيرد مولر", "توماس مولر", "كيليان مبابي"] },
+      { id: 124, category: "كرة القدم", group: "المنتخبات وكأس العالم", difficulty: "easy", type: "opinion", title: "أفضل 10 منتخبات عربية", items: ["المغرب", "السعودية", "مصر", "تونس", "الجزائر", "العراق", "قطر", "الإمارات", "الأردن", "الكويت"] },
+      { id: 125, category: "كرة القدم", group: "المنتخبات وكأس العالم", difficulty: "medium", type: "opinion", title: "أفضل 10 منتخبات أفريقية", items: ["المغرب", "السنغال", "نيجيريا", "الكاميرون", "مصر", "غانا", "الجزائر", "ساحل العاج", "تونس", "مالي"] },
+      { id: 126, category: "كرة القدم", group: "المنتخبات وكأس العالم", difficulty: "easy", type: "opinion", title: "أفضل 10 منتخبات أوروبية", items: ["ألمانيا", "فرنسا", "إيطاليا", "إسبانيا", "هولندا", "إنجلترا", "البرتغال", "بلجيكا", "كرواتيا", "السويد"] },
+      { id: 127, category: "كرة القدم", group: "المنتخبات وكأس العالم", difficulty: "easy", type: "opinion", title: "أفضل 10 منتخبات من أمريكا الجنوبية", items: ["البرازيل", "الأرجنتين", "أوروغواي", "كولومبيا", "تشيلي", "باراغواي", "بيرو", "الإكوادور", "بوليفيا", "فنزويلا"] },
+      { id: 128, category: "كرة القدم", group: "المنتخبات وكأس العالم", difficulty: "hard", type: "opinion", title: "أفضل 10 حراس مرمى في تاريخ كأس العالم", items: ["جانلويجي بوفون", "مانويل نوير", "إيكر كاسياس", "ليف ياشين", "غوردون بانكس", "سيب ماير", "فابيان بارتيز", "إيميليانو مارتينيز", "أوليفر كان", "دينو زوف"] },
+      { id: 129, category: "كرة القدم", group: "المنتخبات وكأس العالم", difficulty: "medium", type: "stat", title: "أفضل 10 هدافين في تاريخ كأس العالم", items: ["ميروسلاف كلوزه", "رونالدو نازاريو", "غيرد مولر", "جوست فونتين", "ليونيل ميسي", "بيليه", "كيليان مبابي", "ساندور كوتشيس", "يورغن كلينسمان", "توماس مولر"] },
+      { id: 130, category: "كرة القدم", group: "المنتخبات وكأس العالم", difficulty: "hard", type: "opinion", title: "أفضل 10 نهائيات في تاريخ كأس العالم", items: ["نهائي 2022", "نهائي 1970", "نهائي 1986", "نهائي 1966", "نهائي 1950", "نهائي 1978", "نهائي 1998", "نهائي 2006", "نهائي 2018", "نهائي 1930"] },
+      { id: 131, category: "كرة القدم", group: "المهارات والأرقام والإنجازات", difficulty: "easy", type: "stat", title: "أكثر 10 لاعبين تسجيلاً للأهداف في التاريخ", items: ["كريستيانو رونالدو", "ليونيل ميسي", "بيليه", "روماريو", "فيرينتس بوشكاش", "جوزيف بيكان", "روبرت ليفاندوفسكي", "جيمي جونز", "غيرد مولر", "جو بامبريك"] },
+      { id: 132, category: "كرة القدم", group: "المهارات والأرقام والإنجازات", difficulty: "hard", type: "stat", title: "أكثر 10 لاعبين صناعةً للأهداف في التاريخ", items: ["ليونيل ميسي", "فيرينتس بوشكاش", "بيليه", "يوهان كرويف", "دوشان تاديتش", "ستانلي ماثيوز", "أليكس", "كيفن دي بروين", "توماس مولر", "لويس سواريز"] },
+      { id: 133, category: "كرة القدم", group: "المهارات والأرقام والإنجازات", difficulty: "medium", type: "stat", title: "أكثر 10 لاعبين فوزاً بالكرة الذهبية", items: ["ليونيل ميسي", "كريستيانو رونالدو", "ميشيل بلاتيني", "يوهان كرويف", "ماركو فان باستن", "ألفريدو دي ستيفانو", "فرانز بيكنباور", "كيفن كيغان", "كارل هاينتس رومينيغه", "رونالدو نازاريو"] },
+      { id: 134, category: "كرة القدم", group: "المهارات والأرقام والإنجازات", difficulty: "hard", type: "stat", title: "أكثر 10 لاعبين فوزاً بدوري أبطال أوروبا", items: ["باكو خينتو", "داني كارفاخال", "لوكا مودريتش", "توني كروس", "ناتشو فرنانديز", "كريستيانو رونالدو", "كريم بنزيما", "غاريث بيل", "مارسيلو", "كلارنس سيدورف"] },
+      { id: 135, category: "كرة القدم", group: "المهارات والأرقام والإنجازات", difficulty: "hard", type: "opinion", title: "أفضل 10 مواسم فردية للاعبين في التاريخ", items: ["ميسي 2011/12", "رونالدو 2013/14", "ميسي 2014/15", "رونالدو 2011/12", "رونالدو نازاريو 1996/97", "ليفاندوفسكي 2019/20", "مارادونا 1986", "ميسي 2018/19", "محمد صلاح 2017/18", "هالاند 2022/23"] },
+      { id: 136, category: "كرة القدم", group: "المهارات والأرقام والإنجازات", difficulty: "medium", type: "opinion", title: "أفضل 10 عودات تاريخية في كرة القدم", items: ["برشلونة 6-1 باريس", "ليفربول 4-0 برشلونة", "ميلان 3-3 ليفربول", "ريال مدريد ضد مانشستر سيتي 2022", "ديبورتيفو ضد ميلان 2004", "مانشستر يونايتد 1999", "توتنهام ضد أياكس 2019", "روما ضد برشلونة 2018", "ريال مدريد ضد أتلتيكو 2014", "السعودية ضد الأرجنتين 2022"] },
+      { id: 137, category: "كرة القدم", group: "المهارات والأرقام والإنجازات", difficulty: "medium", type: "opinion", title: "أفضل 10 أهداف في تاريخ كرة القدم", items: ["مارادونا ضد إنجلترا 1986", "هدف ميسي ضد خيتافي", "مقصية رونالدو ضد يوفنتوس", "صاروخية روبرتو كارلوس", "هدف بيليه 1958", "مقصية زلاتان ضد إنجلترا", "هدف بيركامب ضد نيوكاسل", "هدف صلاح ضد مانشستر سيتي", "هدف سون ضد بيرنلي", "هدف جيمس رودريغيز 2014"] },
+      { id: 138, category: "كرة القدم", group: "المهارات والأرقام والإنجازات", difficulty: "hard", type: "opinion", title: "أفضل 10 تصديات لحراس المرمى", items: ["غوردون بانكس ضد بيليه", "ديفيد سيمان 2003", "غريغوري كوبيه", "إيكر كاسياس ضد بيروتي", "بوفون ضد ليون", "نوير ضد أرسنال", "تير شتيغن", "أليسون", "أوناي سيمون", "كورتوا نهائي 2022"] },
+      { id: 139, category: "كرة القدم", group: "المهارات والأرقام والإنجازات", difficulty: "hard", type: "opinion", title: "أفضل 10 مراوغات في تاريخ كرة القدم", items: ["مراوغة مارادونا 1986", "رونالدينيو ضد تشيلسي", "ميسي ضد بيلباو", "ريدوندو بالكعب", "زيدان 2006", "نيمار", "بيركامب", "أوكوتشا", "كرويف", "فينيسيوس"] },
+      { id: 140, category: "كرة القدم", group: "المهارات والأرقام والإنجازات", difficulty: "medium", type: "opinion", title: "أفضل 10 ثنائيات هجومية في التاريخ", items: ["ميسي وسواريز", "رونالدو وبنزيما", "روبن وريبيري", "يورك وكول", "روماريو وستويتشكوف", "صلاح وماني", "هنري وبيركامب", "ديل بييرو وتريزيغيه", "شيرر وساتون", "ميسي ونيمار"] },
+      { id: 141, category: "كرة القدم", group: "كرة القدم العربية والسعودية", difficulty: "easy", type: "opinion", title: "أفضل 10 لاعبين سعوديين في التاريخ", items: ["ماجد عبدالله", "سامي الجابر", "محمد الدعيع", "يوسف الثنيان", "سالم الدوسري", "ياسر القحطاني", "فهد الهريفي", "حسين عبدالغني", "نواف التمياط", "صالح النعيمة"] },
+      { id: 142, category: "كرة القدم", group: "كرة القدم العربية والسعودية", difficulty: "easy", type: "opinion", title: "أفضل 10 أندية سعودية في التاريخ", items: ["الهلال", "الاتحاد", "النصر", "الأهلي", "الشباب", "الاتفاق", "الفتح", "القادسية", "التعاون", "الرائد"] },
+      { id: 143, category: "كرة القدم", group: "كرة القدم العربية والسعودية", difficulty: "easy", type: "opinion", title: "أفضل 10 لاعبين عرب في التاريخ", items: ["محمد صلاح", "رياض محرز", "أشرف حكيمي", "ماجد عبدالله", "محمود الخطيب", "رابح ماجر", "نور الدين نايبت", "ياسين براهيمي", "سامي الجابر", "طارق ذياب"] },
+      { id: 144, category: "كرة القدم", group: "كرة القدم العربية والسعودية", difficulty: "medium", type: "opinion", title: "أفضل 10 هدافين عرب", items: ["ماجد عبدالله", "محمد صلاح", "حسام حسن", "ياسر القحطاني", "ناصر الشمراني", "إسلام سليماني", "بغداد بونجاح", "عمر السومة", "فيصل الدخيل", "محمود الخطيب"] },
+      { id: 145, category: "كرة القدم", group: "كرة القدم العربية والسعودية", difficulty: "medium", type: "opinion", title: "أفضل 10 لاعبين آسيويين في التاريخ", items: ["سون هيونغ مين", "بارك جي سونغ", "ماجد عبدالله", "كيسوكي هوندا", "شينجي كاغاوا", "هيديتوشي ناكاتا", "علي دائي", "سالم الدوسري", "مهدي طارمي", "كاورو ميتوما"] },
+      { id: 146, category: "كرة القدم", group: "كرة القدم العربية والسعودية", difficulty: "medium", type: "opinion", title: "أفضل 10 محترفين أجانب لعبوا في الدوري السعودي", items: ["كريستيانو رونالدو", "كريم بنزيما", "نيمار", "رياض محرز", "نغولو كانتي", "ساديو ماني", "روبن نيفيز", "ألكسندر ميتروفيتش", "سيرجي ميلينكوفيتش سافيتش", "رومارينهو"] },
+      { id: 147, category: "كرة القدم", group: "كرة القدم العربية والسعودية", difficulty: "medium", type: "opinion", title: "أفضل 10 مباريات في تاريخ الكرة السعودية", items: ["السعودية 2-1 الأرجنتين 2022", "السعودية 1-0 بلجيكا 1994", "السعودية 3-2 المغرب 1994", "نهائي آسيا 1988", "الهلال 4-0 بوهانغ", "الاتحاد 3-1 الأهلي 2005", "نهائي كأس الملك الهلال والنصر", "الأخضر ضد اليابان", "السعودية ضد الصين", "الهلال 2-0 النصر"] },
+      { id: 148, category: "كرة القدم", group: "كرة القدم العربية والسعودية", difficulty: "medium", type: "opinion", title: "أفضل 10 إنجازات للمنتخبات العربية", items: ["رابع كأس العالم 2022 المغرب", "الفوز على الأرجنتين 2022", "ثمن نهائي 1994 السعودية", "7 ألقاب أمم أفريقيا مصر", "كأس آسيا 2007 العراق", "كأس آسيا 2019 و2023 قطر", "تأهل الجزائر 2014", "إنجاز تونس 1978", "فضية أولمبياد مصر والمغرب", "نهائي أمم أفريقيا"] },
+      { id: 149, category: "كرة القدم", group: "كرة القدم العربية والسعودية", difficulty: "easy", type: "opinion", title: "أفضل 10 لاعبين لعبوا للهلال", items: ["سامي الجابر", "يوسف الثنيان", "محمد الدعيع", "سالم الدوسري", "نواف التمياط", "صالح النعيمة", "ياسر القحطاني", "روبن نيفيز", "ألكسندر ميتروفيتش", "كارلوس إدواردو"] },
+      { id: 150, category: "كرة القدم", group: "كرة القدم العربية والسعودية", difficulty: "easy", type: "opinion", title: "أفضل 10 لاعبين لعبوا للنصر", items: ["ماجد عبدالله", "فهد الهريفي", "يوسف خميس", "محيسن الجمعان", "محمد السهلاوي", "حسين عبدالغني", "كريستيانو رونالدو", "عبدالرزاق حمدالله", "ساديو ماني", "أوتافيو"] }
+    ];
+
+    const FALLBACK = [
+      { id: 1, category: "الألعاب", difficulty: "easy", type: "opinion", title: "أكثر 10 ألعاب مبيعاً بالسعودية", items: ["GTA V", "EA FC", "Minecraft", "Call of Duty", "Red Dead Redemption 2", "Fortnite", "Rocket League", "Tekken", "God of War", "Spider-Man"] },
+      { id: 2, category: "كرة القدم", difficulty: "easy", type: "stat", title: "أشهر 10 أندية فوزاً بدوري أبطال أوروبا", items: ["ريال مدريد", "ميلان", "بايرن ميونخ", "ليفربول", "برشلونة", "أياكس", "إنتر ميلان", "مانشستر يونايتد", "يوفنتوس", "بورتو"] },
+      ...FOOTBALL_50
     ];
 
     const state = {
-      selectedCategory: "الكل",
-      searchQuery: "",
-      currentListId: LISTS[0].id,
-      revealed: new Set(),
-      mistakes: 0
+      mode: "vs",
+      alternateAlways: true,
+      sound: true,
+      cat: "الكل",
+      diff: "الكل",
+      search: "",
+      currentId: FALLBACK[0].id,
+      found: [],
+      revealed: [],
+      mistakes: 0,
+      turn: 1,
+      p1Score: 0,
+      p1Mistakes: 0,
+      p2Score: 0,
+      p2Mistakes: 0
     };
 
-    const el = {
-      totalCount: document.getElementById("totalCount"),
-      shownCount: document.getElementById("shownCount"),
-      searchInput: document.getElementById("searchInput"),
-      categoryFilters: document.getElementById("categoryFilters"),
-      listsContainer: document.getElementById("listsContainer"),
-      centerCategory: document.getElementById("centerCategory"),
-      centerLevel: document.getElementById("centerLevel"),
-      centerType: document.getElementById("centerType"),
-      centerTitle: document.getElementById("centerTitle"),
-      guessForm: document.getElementById("guessForm"),
-      guessInput: document.getElementById("guessInput"),
-      mistakesText: document.getElementById("mistakesText"),
-      foundText: document.getElementById("foundText"),
-      answersBoard: document.getElementById("answersBoard"),
-      hintBtn: document.getElementById("hintBtn"),
-      revealBtn: document.getElementById("revealBtn"),
-      resetBtn: document.getElementById("resetBtn"),
-      randomBtn: document.getElementById("randomBtn")
-    };
+    const $ = (id) => document.getElementById(id);
 
-    const normalize = (str) =>
-      str.toLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").trim();
-
-    function getCurrentList() {
-      return LISTS.find((l) => l.id === state.currentListId) || LISTS[0];
+    function currentList() {
+      return FALLBACK.find((x) => x.id === state.currentId) || FALLBACK[0];
     }
 
-    function renderFilters() {
-      const categories = ["الكل", ...new Set(LISTS.map((l) => l.category))];
-      el.categoryFilters.innerHTML = "";
-
-      categories.forEach((cat) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `chip ${state.selectedCategory === cat ? "active" : ""}`;
-        btn.textContent = cat;
-        btn.addEventListener("click", () => {
-          state.selectedCategory = cat;
-          renderFilters();
-          renderSidebar();
-        });
-        el.categoryFilters.appendChild(btn);
-      });
-    }
-
-    function renderSidebar() {
-      const q = normalize(state.searchQuery);
-      const filtered = LISTS.filter((item) => {
-        const matchCat = state.selectedCategory === "الكل" || item.category === state.selectedCategory;
-        const matchText = !q || normalize(item.title).includes(q) || normalize(item.category).includes(q);
-        return matchCat && matchText;
-      });
-
-      el.totalCount.textContent = `القوائم: ${LISTS.length}`;
-      el.shownCount.textContent = `عرض ${filtered.length} من ${LISTS.length}`;
-      el.listsContainer.innerHTML = "";
-
-      filtered.forEach((item) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `list-item ${item.id === state.currentListId ? "active" : ""}`;
-        btn.innerHTML = `
-          <div class="list-meta">
-            <span>${item.category}</span>
-            <span>0/10</span>
-          </div>
-          <div class="list-title">${item.title}</div>
-          <div class="badges">
-            <span class="badge">${item.level}</span>
-            <span class="badge">${item.type}</span>
-          </div>
-        `;
-
-        // عند الضغط على أي قائمة من اليسار -> يظهر نفس السؤال في المنتصف
-        btn.addEventListener("click", () => selectList(item.id));
-        el.listsContainer.appendChild(btn);
-      });
-    }
-
-    function selectList(listId) {
-      state.currentListId = listId;
-      state.revealed = new Set();
+    // الإضافة المطلوبة: عند الضغط على أي عنصر في اليسار يظهر نفس السؤال في المنتصف
+    function selectListFromLibrary(id) {
+      const target = FALLBACK.find((x) => x.id === id);
+      if (!target) return;
+      state.currentId = target.id;
+      state.found = [];
+      state.revealed = [];
       state.mistakes = 0;
-      el.guessInput.value = "";
-      renderSidebar();
-      renderCenter();
+      state.turn = 1;
+      state.p1Mistakes = 0;
+      state.p2Mistakes = 0;
+      $("topicTitle").textContent = target.title;
+      $("topicCat").textContent = target.category;
+      $("guessInput").value = "";
+      $("toast").textContent = `تم اختيار: ${target.title}`;
+      renderAll();
+      $("guessInput").focus();
     }
 
-    function renderCenter() {
-      const current = getCurrentList();
-      el.centerTitle.textContent = current.title;
-      el.centerCategory.textContent = current.category;
-      el.centerLevel.textContent = `المستوى: ${current.level}`;
-      el.centerType.textContent = `النوع: ${current.type}`;
+    function normalize(s) {
+      return String(s || "")
+        .toLowerCase()
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
 
-      el.mistakesText.textContent = `الأخطاء (${state.mistakes}/3)`;
-      el.foundText.textContent = `وجدت ${state.revealed.size} من ${current.answers.length}`;
+    function renderDots(container, count, max = 3) {
+      container.innerHTML = "";
+      for (let i = 0; i < max; i++) {
+        const d = document.createElement("div");
+        d.className = "dot" + (i < count ? " hit" : "");
+        d.textContent = "✕";
+        container.appendChild(d);
+      }
+    }
 
-      el.answersBoard.innerHTML = "";
-      current.answers.forEach((ans, idx) => {
-        const isRevealed = state.revealed.has(idx);
+    function renderTopic() {
+      const list = currentList();
+      $("topicCat").textContent = list.category;
+      $("topicTitle").textContent = list.title;
+      const diffClass = list.difficulty === "easy" ? "diff-easy" : list.difficulty === "medium" ? "diff-medium" : "diff-hard";
+      const typeClass = list.type === "stat" ? "type-stat" : "type-opinion";
+      $("topicMetaBadges").innerHTML = `
+        <span class="badge-diff ${diffClass}">المستوى: ${DIFF_LABELS[list.difficulty] || list.difficulty}</span>
+        <span class="badge-diff ${typeClass}">النوع: ${TYPE_LABELS[list.type] || list.type}</span>
+      `;
+    }
+
+    function renderSlots() {
+      const list = currentList();
+      const grid = $("slotsGrid");
+      grid.innerHTML = "";
+      for (let i = 0; i < 10; i++) {
+        const isFound = state.found.includes(i);
+        const isRevealed = state.revealed.includes(i);
         const slot = document.createElement("div");
-        slot.className = `slot ${isRevealed ? "revealed" : ""}`;
+        slot.className = "slot" + (isFound ? " found" : isRevealed ? " revealed" : "");
         slot.innerHTML = `
-          <div style="display:flex; align-items:center; gap:10px;">
-            <span class="slot-num">${idx + 1}</span>
-            <span class="slot-answer">${isRevealed ? ans : "••••••••••"}</span>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="rank-badge">${i + 1}</span>
+            <span>${(isFound || isRevealed) ? list.items[i] : "••••••••••"}</span>
           </div>
-          <span style="color:var(--muted); font-size:12px;">${isRevealed ? "مكشوف" : ""}</span>
+          <span style="font-size:0.8rem;color:var(--muted);">${isFound ? "✓" : isRevealed ? "مكشوف" : ""}</span>
         `;
-        el.answersBoard.appendChild(slot);
+        grid.appendChild(slot);
+      }
+      $("foundText").textContent = `وجدت ${state.found.length} من 10`;
+      $("soloErrLabel").textContent = `الأخطاء (${state.mistakes}/3)`;
+      renderDots($("soloDots"), state.mistakes, 3);
+    }
+
+    function renderVs() {
+      $("vsSection").classList.toggle("show", state.mode === "vs");
+      $("p1Box").classList.toggle("active", state.turn === 1);
+      $("p2Box").classList.toggle("active", state.turn === 2);
+      $("p1ScoreText").textContent = `النقاط: ${state.p1Score}`;
+      $("p2ScoreText").textContent = `النقاط: ${state.p2Score}`;
+      renderDots($("p1Dots"), state.p1Mistakes, 3);
+      renderDots($("p2Dots"), state.p2Mistakes, 3);
+      $("ruleLabel").textContent = state.alternateAlways ? "تبديل الدور دائماً" : "استمرار الدور عند الصح";
+    }
+
+    function renderLibrary() {
+      const cats = ["الكل", ...new Set(FALLBACK.map((x) => x.category))];
+      $("catPills").innerHTML = "";
+      cats.forEach((c) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "cat-pill" + (state.cat === c ? " active" : "");
+        b.textContent = c;
+        b.onclick = () => { state.cat = c; renderLibrary(); };
+        $("catPills").appendChild(b);
+      });
+
+      const diffs = ["الكل", "easy", "medium", "hard"];
+      $("diffPills").innerHTML = "";
+      diffs.forEach((d) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "cat-pill" + (state.diff === d ? " active" : "");
+        b.textContent = d === "الكل" ? "كل المستويات" : DIFF_LABELS[d];
+        b.onclick = () => { state.diff = d; renderLibrary(); };
+        $("diffPills").appendChild(b);
+      });
+
+      const q = normalize(state.search);
+      const filtered = FALLBACK.filter((x) => {
+        const okCat = state.cat === "الكل" || x.category === state.cat;
+        const okDiff = state.diff === "الكل" || x.difficulty === state.diff;
+        const okQ = !q || normalize(x.title).includes(q) || normalize(x.category).includes(q);
+        return okCat && okDiff && okQ;
+      });
+
+      $("countPill").textContent = `القوائم: ${FALLBACK.length}`;
+      $("libSummary").textContent = `عرض ${filtered.length} من ${FALLBACK.length}`;
+      $("libGrid").innerHTML = "";
+
+      filtered.forEach((x) => {
+        const card = document.createElement("div");
+        card.className = "lib-card" + (x.id === state.currentId ? " active" : "");
+        card.innerHTML = `
+          <div class="lib-card-top">
+            <span>${x.category}</span>
+            <span>${DIFF_LABELS[x.difficulty] || ""} • ${TYPE_LABELS[x.type] || ""}</span>
+          </div>
+          <strong>${x.title}</strong>
+        `;
+        card.onclick = () => selectListFromLibrary(x.id);
+        $("libGrid").appendChild(card);
       });
     }
 
-    el.guessForm.addEventListener("submit", (e) => {
+    function renderAll() {
+      renderTopic();
+      renderSlots();
+      renderVs();
+      renderLibrary();
+    }
+
+    $("guessForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      const guess = normalize(el.guessInput.value);
-      if (!guess) return;
-
-      const current = getCurrentList();
-      const idx = current.answers.findIndex(
-        (ans, i) => !state.revealed.has(i) && normalize(ans).includes(guess)
+      const val = normalize($("guessInput").value);
+      if (!val) return;
+      const list = currentList();
+      const idx = list.items.findIndex(
+        (item, i) => !state.found.includes(i) && !state.revealed.includes(i) && normalize(item).includes(val)
       );
-
       if (idx !== -1) {
-        state.revealed.add(idx);
-      } else if (state.mistakes < 3) {
-        state.mistakes += 1;
+        state.found.push(idx);
+        if (state.turn === 1) state.p1Score += 1; else state.p2Score += 1;
+        $("toast").textContent = `صح! ${list.items[idx]}`;
+        if (state.alternateAlways) state.turn = state.turn === 1 ? 2 : 1;
+      } else {
+        state.mistakes = Math.min(3, state.mistakes + 1);
+        if (state.turn === 1) state.p1Mistakes = Math.min(3, state.p1Mistakes + 1);
+        else state.p2Mistakes = Math.min(3, state.p2Mistakes + 1);
+        $("toast").textContent = "تخمين خاطئ";
+        state.turn = state.turn === 1 ? 2 : 1;
       }
-
-      el.guessInput.value = "";
-      renderCenter();
+      $("guessInput").value = "";
+      renderAll();
     });
 
-    el.hintBtn.addEventListener("click", () => {
-      const current = getCurrentList();
-      const nextIdx = current.answers.findIndex((_, i) => !state.revealed.has(i));
-      if (nextIdx !== -1) {
-        state.revealed.add(nextIdx);
-        renderCenter();
-      }
+    $("hintBtn").onclick = () => {
+      const list = currentList();
+      const idx = list.items.findIndex((_, i) => !state.found.includes(i) && !state.revealed.includes(i));
+      if (idx !== -1) { state.revealed.push(idx); renderSlots(); }
+    };
+
+    $("revealBtn").onclick = () => {
+      const list = currentList();
+      list.items.forEach((_, i) => {
+        if (!state.found.includes(i) && !state.revealed.includes(i)) state.revealed.push(i);
+      });
+      renderSlots();
+    };
+
+    $("resetBtn").onclick = () => selectListFromLibrary(state.currentId);
+
+    $("randomBtn").onclick = () => {
+      const others = FALLBACK.filter((x) => x.id !== state.currentId);
+      const pick = others[Math.floor(Math.random() * others.length)] || FALLBACK[0];
+      selectListFromLibrary(pick.id);
+    };
+
+    $("ruleToggleBtn").onclick = () => {
+      state.alternateAlways = !state.alternateAlways;
+      renderVs();
+    };
+
+    $("modesBar").querySelectorAll("button").forEach((btn) => {
+      btn.onclick = () => {
+        $("modesBar").querySelectorAll("button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.mode = btn.dataset.mode;
+        renderVs();
+      };
     });
 
-    el.revealBtn.addEventListener("click", () => {
-      const current = getCurrentList();
-      current.answers.forEach((_, i) => state.revealed.add(i));
-      renderCenter();
+    $("soundBtn").onclick = () => {
+      state.sound = !state.sound;
+      $("soundBtn").textContent = state.sound ? "🔊 الصوت: شغال" : "🔇 الصوت: مطفأ";
+    };
+
+    $("searchInput").addEventListener("input", (e) => {
+      state.search = e.target.value;
+      renderLibrary();
     });
 
-    el.resetBtn.addEventListener("click", () => selectList(state.currentListId));
-
-    el.randomBtn.addEventListener("click", () => {
-      const others = LISTS.filter((l) => l.id !== state.currentListId);
-      const pick = others[Math.floor(Math.random() * others.length)] || LISTS[0];
-      selectList(pick.id);
-    });
-
-    el.searchInput.addEventListener("input", (e) => {
-      state.searchQuery = e.target.value;
-      renderSidebar();
-    });
-
-    renderFilters();
-    renderSidebar();
-    renderCenter();
+    renderAll();
   </script>
 </body>
 </html>
