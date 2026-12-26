@@ -386,7 +386,7 @@
       <div class="game-col">
         <section class="panel online-section" id="onlineSection">
           <div class="online-controls">
-            <button type="button" class="btn-purple" id="createRoomBtn">إنشاء غرفة</button>
+            <button type="button" class="btn-purple" id="createRoomBtn">كود جديد</button>
             <input class="room-input" id="roomCodeInput" placeholder="كود الغرفة" maxlength="8" />
             <button type="button" class="btn-ghost" id="joinRoomBtn">انضمام</button>
             <button type="button" class="btn-ghost" id="copyInviteBtn">نسخ رابط الدعوة</button>
@@ -483,7 +483,7 @@
     const TYPE_LABELS = { stat: "إحصائي", opinion: "رأي" };
 
     const FIREBASE_CONFIG = {
-      databaseURL: "" // مثال: "https://YOUR_PROJECT-default-rtdb.firebaseio.com"
+      databaseURL: ""
     };
 
     const FOOTBALL_50 = [
@@ -711,9 +711,53 @@
       $("onlineStatus").textContent = msg;
     }
 
+    function generateRoomCode() {
+      return Math.random().toString(36).substring(2, 6).toUpperCase();
+    }
+
     function roomUrl(path = "") {
       const base = FIREBASE_CONFIG.databaseURL.replace(/\/+$/, "");
       return `${base}/rooms/${encodeURIComponent(online.roomCode)}${path}.json`;
+    }
+
+    async function copyTextSafe(text) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (_) {}
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      let ok = false;
+      try {
+        ok = document.execCommand("copy");
+      } catch (_) {
+        ok = false;
+      }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    function activateRandomOnlineRoom(forceNew = false) {
+      if (forceNew || !online.roomCode) {
+        online.roomCode = generateRoomCode();
+        online.slot = 1;
+        online.lastStamp = 0;
+      }
+      $("roomCodeInput").value = online.roomCode;
+      if (!FIREBASE_CONFIG.databaseURL) {
+        setOnlineStatus(`كود الغرفة العشوائي: ${online.roomCode} — أضف databaseURL لربط الأجهزة عن بُعد.`);
+        return;
+      }
+      setOnlineStatus(`غرفة ${online.roomCode} جاهزة (أنت اللاعب 1)`);
+      startRoomPolling();
+      pushOnlineState(`تم إنشاء الغرفة ${online.roomCode}`);
     }
 
     async function pushOnlineState(toastMsg = "") {
@@ -995,25 +1039,14 @@
       renderLibrary();
     }
 
-    $("createRoomBtn").onclick = () => {
-      const code = Math.random().toString(36).substring(2, 6).toUpperCase();
-      online.roomCode = code;
-      online.slot = 1;
-      $("roomCodeInput").value = code;
-      if (!FIREBASE_CONFIG.databaseURL) {
-        setOnlineStatus(`تم توليد الغرفة ${code} محلياً — أضف databaseURL لربط الأجهزة عن بُعد.`);
-        return;
-      }
-      setOnlineStatus(`غرفة ${code} جاهزة (أنت اللاعب 1)`);
-      startRoomPolling();
-      pushOnlineState(`تم إنشاء الغرفة ${code}`);
-    };
+    $("createRoomBtn").onclick = () => activateRandomOnlineRoom(true);
 
     $("joinRoomBtn").onclick = () => {
       const code = $("roomCodeInput").value.trim().toUpperCase();
       if (!code) return;
       online.roomCode = code;
       online.slot = 2;
+      online.lastStamp = 0;
       if (!FIREBASE_CONFIG.databaseURL) {
         setOnlineStatus(`تم تحديد الغرفة ${code} — أضف databaseURL للمزامنة الحية.`);
         return;
@@ -1022,12 +1055,14 @@
       startRoomPolling();
     };
 
-    $("copyInviteBtn").onclick = () => {
-      const code = $("roomCodeInput").value.trim().toUpperCase() || online.roomCode;
-      if (!code) return;
-      const url = `${location.origin}${location.pathname}?room=${code}`;
-      navigator.clipboard?.writeText(url);
-      setOnlineStatus(`تم نسخ رابط الدعوة للغرفة ${code}`);
+    $("copyInviteBtn").onclick = async () => {
+      const code = ($("roomCodeInput").value.trim().toUpperCase() || online.roomCode || generateRoomCode());
+      online.roomCode = code;
+      $("roomCodeInput").value = code;
+      const baseOrigin = location.origin && location.origin !== "null" ? location.origin : "";
+      const url = baseOrigin ? `${baseOrigin}${location.pathname}?room=${code}` : `?room=${code}`;
+      const copied = await copyTextSafe(url);
+      setOnlineStatus(copied ? `تم نسخ رابط الدعوة: ${url}` : `تعذر النسخ تلقائياً — الرابط: ${url}`);
     };
 
     $("guessForm").addEventListener("submit", (e) => {
@@ -1104,6 +1139,9 @@
         state.mode = btn.dataset.mode;
         state.mistakes = Math.min(state.mistakes, maxMistakesForMode());
         renderAll();
+        if (state.mode === "online") {
+          activateRandomOnlineRoom(false);
+        }
       };
     });
 
