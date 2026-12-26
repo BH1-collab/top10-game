@@ -18,7 +18,6 @@
       --warn: #f59e0b;
       --bad: #ef4444;
     }
-
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -27,193 +26,45 @@
       color: var(--text);
       min-height: 100vh;
     }
-
     .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 18px;
-      background: rgba(20, 15, 36, 0.92);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 10;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      padding: 12px 18px; background: rgba(20, 15, 36, 0.92); border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 10;
     }
-
     .brand { font-weight: 800; font-size: 18px; display: flex; gap: 8px; align-items: center; }
     .modes, .stats { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-
     button, input {
-      font-family: inherit;
-      color: var(--text);
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 14px;
-      cursor: pointer;
-      transition: 0.15s ease;
+      font-family: inherit; color: var(--text); background: var(--panel-2);
+      border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; font-size: 14px; cursor: pointer;
     }
-
-    button:hover { border-color: var(--accent); }
-    button.active {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      border-color: transparent;
-      font-weight: 700;
-    }
-
-    .pill {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .layout {
-      display: grid;
-      grid-template-columns: 340px 1fr;
-      gap: 16px;
-      padding: 16px;
-      max-width: 1400px;
-      margin: 0 auto;
-    }
-
-    @media (max-width: 960px) {
-      .layout { grid-template-columns: 1fr; }
-    }
-
-    .card {
-      background: rgba(20, 15, 36, 0.9);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-    }
-
-    .sidebar-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-
-    .search {
-      width: 100%;
-      margin-bottom: 10px;
-      cursor: text;
-    }
-
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
+    button.active { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: transparent; font-weight: 700; }
+    .pill { background: var(--panel-2); border: 1px solid var(--border); border-radius: 999px; padding: 5px 12px; font-size: 13px; color: var(--muted); }
+    .layout { display: grid; grid-template-columns: 340px 1fr; gap: 16px; padding: 16px; max-width: 1400px; margin: 0 auto; }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+    .card { background: rgba(20, 15, 36, 0.9); border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
+    .sidebar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .search { width: 100%; margin-bottom: 10px; cursor: text; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .chip { font-size: 12px; padding: 5px 10px; border-radius: 999px; }
-
-    .list-items {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 68vh;
-      overflow: auto;
-      padding-left: 4px;
-    }
-
-    .list-item {
-      text-align: right;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-    }
-
-    .list-item.active {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 1px var(--accent) inset;
-    }
-
+    .list-items { display: flex; flex-direction: column; gap: 8px; max-height: 68vh; overflow: auto; }
+    .list-item { text-align: right; background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+    .list-item.active { border-color: var(--accent); }
     .list-title { font-weight: 700; font-size: 14px; margin: 4px 0; }
     .badges { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; }
-    .badge {
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #281d47;
-      color: #ddd6fe;
-    }
-
-    .players {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .player-box {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-    }
-
+    .badge { padding: 2px 8px; border-radius: 999px; background: #281d47; color: #ddd6fe; }
+    .players { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .player-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
     .player-box.turn { border-color: var(--accent); }
     .strikes { color: var(--bad); font-weight: 800; letter-spacing: 2px; }
-
-    .question-header {
-      text-align: center;
-      margin: 10px 0 16px;
-    }
-
+    .question-header { text-align: center; margin: 10px 0 16px; }
     .question-title { font-size: 24px; font-weight: 800; margin: 8px 0; }
-
-    .guess-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
+    .guess-row { display: flex; gap: 8px; margin-bottom: 14px; }
     .guess-row input { flex: 1; cursor: text; }
-
-    .board {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    @media (max-width: 700px) {
-      .board { grid-template-columns: 1fr; }
-    }
-
-    .slot {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      min-height: 48px;
-    }
-
-    .slot.found {
-      border-color: var(--ok);
-      background: rgba(34, 197, 94, 0.12);
-    }
-
-    .slot-rank {
-      background: var(--accent-2);
-      color: #fff;
-      font-weight: 800;
-      border-radius: 8px;
-      padding: 3px 9px;
-      font-size: 13px;
-    }
-
+    .board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 700px) { .board { grid-template-columns: 1fr; } }
+    .slot { display: flex; justify-content: space-between; align-items: center; background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; min-height: 48px; }
+    .slot.found { border-color: var(--ok); background: rgba(34, 197, 94, 0.12); }
+    .slot-rank { background: var(--accent-2); color: #fff; font-weight: 800; border-radius: 8px; padding: 3px 9px; font-size: 13px; }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
     .feedback { text-align: center; min-height: 24px; margin-bottom: 10px; font-weight: 700; }
     .empty { text-align: center; color: var(--muted); padding: 24px 10px; }
@@ -239,24 +90,19 @@
         <strong>مكتبة القوائم</strong>
         <span class="pill" id="shownCountPill">عرض 0 من 0</span>
       </div>
-
       <input id="searchInput" class="search" type="text" placeholder="ابحث في المكتبة..." />
-
       <div class="chips" id="categoryChips"></div>
-
       <div class="chips" id="difficultyChips">
         <button class="chip active" data-diff="all">كل المستويات</button>
         <button class="chip" data-diff="easy">سهل</button>
         <button class="chip" data-diff="medium">متوسط</button>
         <button class="chip" data-diff="hard">صعب</button>
       </div>
-
       <div class="list-items" id="libraryList"></div>
     </aside>
 
     <section class="card">
       <div class="players" id="playersBar"></div>
-
       <div class="question-header">
         <div class="badges" style="justify-content:center">
           <span class="badge" id="qCategoryBadge">القسم</span>
@@ -266,16 +112,12 @@
         <h1 class="question-title" id="qTitle">جاري التحميل...</h1>
         <div class="pill" id="foundProgress">وجدت 0 من 10</div>
       </div>
-
       <div class="guess-row">
         <input id="guessInput" type="text" placeholder="اكتب إجابتك هنا..." autocomplete="off" />
         <button id="submitGuessBtn" class="active">تخمين</button>
       </div>
-
       <div class="feedback" id="feedbackBox"></div>
-
       <div class="board" id="answersBoard"></div>
-
       <div class="actions">
         <button id="hintBtn">تلميح</button>
         <button id="revealBtn">كشف الباقي</button>
@@ -287,210 +129,58 @@
 
   <script>
     const FALLBACK_LISTS = [
-      {
-        id: "fb-football-med-1",
-        title: "توب 10 في كرة القدم — قائمة #1",
-        category: "كرة القدم",
-        difficulty: "medium",
-        type: "إحصاء",
-        items: [
-          "ريال مدريد", "برشلونة", "بايرن ميونخ", "مانشستر سيتي", "ليفربول",
-          "ميلان", "إنتر ميلان", "يوفنتوس", "أرسنال", "باريس سان جيرمان"
-        ]
-      },
-      {
-        id: "fb-football-med-2",
-        title: "أكثر المنتخبات تتويجاً بكأس العالم",
-        category: "كرة القدم",
-        difficulty: "medium",
-        type: "إحصاء",
-        items: [
-          "البرازيل", "ألمانيا", "إيطاليا", "الأرجنتين", "فرنسا",
-          "أوروغواي", "إنجلترا", "إسبانيا", "هولندا", "كرواتيا"
-        ]
-      },
-      {
-        id: "fb-games-easy-1",
-        title: "توب 10 في الألعاب — قائمة #1",
-        category: "الألعاب",
-        difficulty: "easy",
-        type: "رأي",
-        items: [
-          "GTA V", "Minecraft", "EA SPORTS FC", "Fortnite", "Red Dead Redemption 2",
-          "The Witcher 3", "God of War", "Zelda", "CS2", "Valorant"
-        ]
-      },
-      {
-        id: "fb-tech-hard-1",
-        title: "أشهر لغات البرمجة في العالم",
-        category: "التقنية والبرمجة",
-        difficulty: "hard",
-        type: "إحصاء",
-        items: [
-          "Python", "JavaScript", "TypeScript", "Java", "C#",
-          "C++", "Go", "Rust", "SQL", "PHP"
-        ]
-      }
+      { id: "fb-1", title: "توب 10 في كرة القدم — قائمة #1", category: "كرة القدم", difficulty: "medium", type: "إحصاء", items: ["ريال مدريد","برشلونة","بايرن ميونخ","مانشستر سيتي","ليفربول","ميلان","إنتر ميلان","يوفنتوس","أرسنال","باريس سان جيرمان"] },
+      { id: "fb-2", title: "أكثر المنتخبات تتويجاً بكأس العالم", category: "كرة القدم", difficulty: "medium", type: "إحصاء", items: ["البرازيل","ألمانيا","إيطاليا","الأرجنتين","فرنسا","أوروغواي","إنجلترا","إسبانيا","هولندا","كرواتيا"] },
+      { id: "fb-3", title: "توب 10 في الألعاب — قائمة #1", category: "الألعاب", difficulty: "easy", type: "رأي", items: ["GTA V","Minecraft","EA SPORTS FC","Fortnite","Red Dead Redemption 2","The Witcher 3","God of War","Zelda","CS2","Valorant"] },
+      { id: "fb-4", title: "أشهر لغات البرمجة في العالم", category: "التقنية والبرمجة", difficulty: "hard", type: "إحصاء", items: ["Python","JavaScript","TypeScript","Java","C#","C++","Go","Rust","SQL","PHP"] }
     ];
 
     const state = {
-      lists: [],
-      currentList: null,
-      recentIds: [],
-      foundIndices: new Set(),
-      category: "all",
-      difficulty: "all",
-      search: "",
-      mode: "solo",
-      turn: 0,
-      scores: [0, 0],
-      strikes: [0, 0],
-      sound: true
+      lists: [], currentList: null, recentIds: [], foundIndices: new Set(),
+      category: "all", difficulty: "all", search: "", mode: "solo",
+      turn: 0, scores: [0, 0], strikes: [0, 0], sound: true
     };
 
-    const el = {
-      totalListsPill: document.getElementById("totalListsPill"),
-      shownCountPill: document.getElementById("shownCountPill"),
-      searchInput: document.getElementById("searchInput"),
-      categoryChips: document.getElementById("categoryChips"),
-      difficultyChips: document.getElementById("difficultyChips"),
-      libraryList: document.getElementById("libraryList"),
-      playersBar: document.getElementById("playersBar"),
-      qCategoryBadge: document.getElementById("qCategoryBadge"),
-      qDiffBadge: document.getElementById("qDiffBadge"),
-      qTypeBadge: document.getElementById("qTypeBadge"),
-      qTitle: document.getElementById("qTitle"),
-      foundProgress: document.getElementById("foundProgress"),
-      guessInput: document.getElementById("guessInput"),
-      submitGuessBtn: document.getElementById("submitGuessBtn"),
-      feedbackBox: document.getElementById("feedbackBox"),
-      answersBoard: document.getElementById("answersBoard"),
-      soundToggle: document.getElementById("soundToggle"),
-      hintBtn: document.getElementById("hintBtn"),
-      revealBtn: document.getElementById("revealBtn"),
-      restartBtn: document.getElementById("restartBtn"),
-      randomBtn: document.getElementById("randomBtn")
-    };
+    const $ = id => document.getElementById(id);
 
     function normalizeArabic(str = "") {
-      return String(str)
-        .toLowerCase()
-        .replace(/[إأآا]/g, "ا")
-        .replace(/ى/g, "ي")
-        .replace(/ة/g, "ه")
-        .replace(/ؤ/g, "و")
-        .replace(/ئ/g, "ي")
-        .replace(/[\u064B-\u065F\u0670]/g, "")
-        .replace(/[^\p{L}\p{N}\s]+/gu, " ")
-        .replace(/\s+/g, " ")
-        .trim();
+      return String(str).toLowerCase()
+        .replace(/[إأآا]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+        .replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/[\u064B-\u065F\u0670]/g, "")
+        .replace(/[^\p{L}\p{N}\s]+/gu, " ").replace(/\s+/g, " ").trim();
     }
 
     function normalizeDifficulty(raw) {
       const s = normalizeArabic(String(raw ?? "")).toLowerCase();
-      if (["easy", "سهل", "مبتدئ", "بسيط"].includes(s)) return "easy";
-      if (["medium", "med", "متوسط", "متوسطة", "معتدل"].includes(s)) return "medium";
-      if (["hard", "صعب", "صعبة", "خبير"].includes(s)) return "hard";
+      if (["easy","سهل","مبتدئ","بسيط"].includes(s)) return "easy";
+      if (["hard","صعب","صعبة","خبير"].includes(s)) return "hard";
       return "medium";
     }
 
-    function difficultyLabel(diff) {
-      if (diff === "easy") return "سهل";
-      if (diff === "hard") return "صعب";
-      return "متوسط";
-    }
-
-    function beep(freq = 640, duration = 0.09) {
-      if (!state.sound) return;
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.frequency.value = freq;
-        gain.gain.value = 0.06;
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + duration);
-      } catch (_) {}
-    }
+    function difficultyLabel(d) { return d === "easy" ? "سهل" : d === "hard" ? "صعب" : "متوسط"; }
 
     function sanitizeLists(rawLists) {
       if (!Array.isArray(rawLists)) return [];
-      return rawLists
-        .map((item, idx) => {
-          const rawItems = Array.isArray(item?.items)
-            ? item.items
-            : Array.isArray(item?.answers)
-              ? item.answers
-              : [];
-          const items = rawItems
-            .map(v => (typeof v === "string" ? v : v?.name || v?.title || ""))
-            .filter(Boolean)
-            .slice(0, 10);
-          if (items.length < 3) return null;
-          return {
-            id: String(item.id ?? `list-${idx}`),
-            title: String(item.title ?? `قائمة #${idx + 1}`),
-            category: String(item.category ?? "منوعات").trim() || "منوعات",
-            difficulty: normalizeDifficulty(item.difficulty ?? item.level ?? "medium"),
-            type: String(item.type ?? "إحصاء").trim() || "إحصاء",
-            items
-          };
-        })
-        .filter(Boolean);
+      return rawLists.map((item, idx) => {
+        const rawItems = Array.isArray(item?.items) ? item.items : (Array.isArray(item?.answers) ? item.answers : []);
+        const items = rawItems.map(v => typeof v === "string" ? v : (v?.name || v?.title || "")).filter(Boolean).slice(0, 10);
+        if (items.length < 3) return null;
+        return {
+          id: String(item.id ?? `list-${idx}`),
+          title: String(item.title ?? `قائمة #${idx + 1}`),
+          category: String(item.category ?? "منوعات").trim() || "منوعات",
+          difficulty: normalizeDifficulty(item.difficulty ?? item.level ?? "medium"),
+          type: String(item.type ?? "إحصاء").trim() || "إحصاء",
+          items
+        };
+      }).filter(Boolean);
     }
 
-    function applyListsData(lists, statusNote = "") {
-      state.lists = lists;
-      el.totalListsPill.textContent = `القوائم: ${state.lists.length}`;
-      renderCategories();
-      applyFiltersAndRender({ autoSelectFirst: true });
-      if (statusNote) setFeedback(statusNote, "var(--warn)");
-    }
-
-    async function loadData() {
-      applyListsData(sanitizeLists(FALLBACK_LISTS));
-
-      const sources = [
-        "./lists_1000.json",
-        "/lists_1000.json",
-        "https://raw.githubusercontent.com/BH1-collab/top10-game/main/lists_1000.json"
-      ];
-
-      for (const url of sources) {
-        try {
-          const res = await fetch(url, { cache: "no-store" });
-          if (!res.ok) continue;
-          const json = await res.json();
-          const rawArray = Array.isArray(json)
-            ? json
-            : (json?.lists || json?.data || json?.items || []);
-          const parsed = sanitizeLists(rawArray);
-          if (parsed.length) {
-            applyListsData(parsed);
-            return;
-          }
-        } catch (_) {}
-      }
-
-      setFeedback("تم تشغيل القوائم الاحتياطية (تأكد من وجود lists_1000.json في مسار النشر)", "var(--warn)");
-    }
-
-    function renderCategories() {
-      const categories = ["all", ...new Set(state.lists.map(l => l.category))];
-      el.categoryChips.innerHTML = "";
-      categories.forEach(cat => {
-        const btn = document.createElement("button");
-        btn.className = "chip" + (state.category === cat ? " active" : "");
-        btn.textContent = cat === "all" ? "الكل" : cat;
-        btn.addEventListener("click", () => {
-          state.category = cat;
-          renderCategories();
-          applyFiltersAndRender({ autoSelectFirst: true });
-        });
-        el.categoryChips.appendChild(btn);
-      });
+    function setFeedback(text, color = "var(--text)") {
+      const box = $("feedbackBox");
+      if (!box) return;
+      box.textContent = text;
+      box.style.color = color;
     }
 
     function getFilteredLists(ignoreCategory = false) {
@@ -503,67 +193,56 @@
       });
     }
 
-    function pickNextFromPool(pool) {
-      if (!pool.length) return null;
-      const unseen = pool.filter(l => !state.recentIds.includes(l.id));
-      const candidates = unseen.length ? unseen : pool;
-      return candidates[Math.floor(Math.random() * candidates.length)];
-    }
-
-    function applyFiltersAndRender({ autoSelectFirst = false, pickRandom = false } = {}) {
-      let filtered = getFilteredLists(false);
-
-      if (!filtered.length && state.category !== "all") {
-        const fallbackPool = getFilteredLists(true);
-        if (fallbackPool.length) {
-          state.category = "all";
-          renderCategories();
-          filtered = fallbackPool;
-          setFeedback(`تم التحويل إلى "الكل" لوجود قوائم ${difficultyLabel(state.difficulty)} هناك.`, "var(--warn)");
-        }
-      }
-
-      el.shownCountPill.textContent = `عرض ${filtered.length} من ${state.lists.length}`;
-      renderLibrary(filtered);
-
-      if (!filtered.length) {
-        state.currentList = null;
-        el.qTitle.textContent = "لا توجد قوائم مطابقة لهذا المستوى";
-        el.answersBoard.innerHTML = `<div class="empty">جرّب تغيير المستوى أو البحث.</div>`;
-        return;
-      }
-
-      if (pickRandom) {
-        selectList(pickNextFromPool(filtered));
-      } else if (autoSelectFirst) {
-        const stillInFiltered = state.currentList && filtered.some(l => l.id === state.currentList.id);
-        if (!stillInFiltered) {
-          selectList(filtered[0]);
-        }
-      }
+    function renderCategories() {
+      const wrap = $("categoryChips");
+      if (!wrap) return;
+      const cats = ["all", ...new Set(state.lists.map(l => l.category))];
+      wrap.innerHTML = "";
+      cats.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.className = "chip" + (state.category === cat ? " active" : "");
+        btn.textContent = cat === "all" ? "الكل" : cat;
+        btn.onclick = () => { state.category = cat; renderCategories(); applyFiltersAndRender({ autoSelectFirst: true }); };
+        wrap.appendChild(btn);
+      });
     }
 
     function renderLibrary(filtered) {
-      el.libraryList.innerHTML = "";
-      if (!filtered.length) {
-        el.libraryList.innerHTML = `<div class="empty">لا توجد نتائج</div>`;
-        return;
-      }
-
+      const wrap = $("libraryList");
+      if (!wrap) return;
+      wrap.innerHTML = filtered.length ? "" : `<div class="empty">لا توجد نتائج</div>`;
       filtered.slice(0, 120).forEach(list => {
         const btn = document.createElement("button");
         btn.className = "list-item" + (state.currentList?.id === list.id ? " active" : "");
-        btn.innerHTML = `
-          <div class="badges">
-            <span class="badge">${list.category}</span>
-            <span class="badge">${difficultyLabel(list.difficulty)}</span>
-            <span class="badge">${list.type}</span>
-          </div>
-          <div class="list-title">${list.title}</div>
-        `;
-        btn.addEventListener("click", () => selectList(list));
-        el.libraryList.appendChild(btn);
+        btn.innerHTML = `<div class="badges"><span class="badge">${list.category}</span><span class="badge">${difficultyLabel(list.difficulty)}</span><span class="badge">${list.type}</span></div><div class="list-title">${list.title}</div>`;
+        btn.onclick = () => selectList(list);
+        wrap.appendChild(btn);
       });
+    }
+
+    function renderPlayers() {
+      const wrap = $("playersBar");
+      if (!wrap) return;
+      const names = state.mode === "solo" ? ["اللاعب 1"] : ["اللاعب 1", "اللاعب 2"];
+      wrap.innerHTML = names.map((name, idx) => {
+        const isTurn = state.mode !== "solo" && state.turn === idx;
+        const xCount = "✕".repeat(state.strikes[idx] || 0) || "—";
+        return `<div class="player-box ${isTurn ? "turn" : ""}"><div><strong>${name}</strong> ${isTurn ? "• الدور" : ""}</div><div>النقاط: <strong>${state.scores[idx] || 0}</strong></div><div class="strikes">${xCount}</div></div>`;
+      }).join("");
+    }
+
+    function renderQuestion() {
+      const list = state.currentList;
+      if (!list) return;
+      $("qCategoryBadge").textContent = list.category;
+      $("qDiffBadge").textContent = `المستوى: ${difficultyLabel(list.difficulty)}`;
+      $("qTypeBadge").textContent = `النوع: ${list.type}`;
+      $("qTitle").textContent = list.title;
+      $("foundProgress").textContent = `وجدت ${state.foundIndices.size} من ${list.items.length}`;
+      $("answersBoard").innerHTML = list.items.map((item, idx) => {
+        const revealed = state.foundIndices.has(idx);
+        return `<div class="slot ${revealed ? "found" : ""}"><span>${revealed ? item : "••••••••••••"}</span><span class="slot-rank">${idx + 1}</span></div>`;
+      }).join("");
     }
 
     function selectList(list) {
@@ -571,150 +250,129 @@
       state.currentList = list;
       state.recentIds = [list.id, ...state.recentIds.filter(id => id !== list.id)].slice(0, 25);
       state.foundIndices = new Set();
-      state.turn = 0;
-      state.strikes = [0, 0];
-      el.guessInput.value = "";
+      state.turn = 0; state.strikes = [0, 0];
+      if ($("guessInput")) $("guessInput").value = "";
       setFeedback("", "");
-      renderPlayers();
-      renderQuestion();
-      renderLibrary(getFilteredLists(false));
+      renderPlayers(); renderQuestion(); renderLibrary(getFilteredLists(false));
     }
 
-    function renderPlayers() {
-      const names = state.mode === "solo"
-        ? ["اللاعب 1"]
-        : ["اللاعب 1", "اللاعب 2"];
-
-      el.playersBar.innerHTML = names.map((name, idx) => {
-        const isTurn = state.mode !== "solo" && state.turn === idx;
-        const xCount = "✕".repeat(state.strikes[idx] || 0) || "—";
-        return `
-          <div class="player-box ${isTurn ? "turn" : ""}">
-            <div><strong>${name}</strong> ${isTurn ? "• الدور" : ""}</div>
-            <div>النقاط: <strong>${state.scores[idx] || 0}</strong></div>
-            <div class="strikes">${xCount}</div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function renderQuestion() {
-      const list = state.currentList;
-      if (!list) return;
-
-      el.qCategoryBadge.textContent = list.category;
-      el.qDiffBadge.textContent = `المستوى: ${difficultyLabel(list.difficulty)}`;
-      el.qTypeBadge.textContent = `النوع: ${list.type}`;
-      el.qTitle.textContent = list.title;
-      el.foundProgress.textContent = `وجدت ${state.foundIndices.size} من ${list.items.length}`;
-
-      el.answersBoard.innerHTML = list.items.map((item, idx) => {
-        const revealed = state.foundIndices.has(idx);
-        return `
-          <div class="slot ${revealed ? "found" : ""}">
-            <span>${revealed ? item : "••••••••••••"}</span>
-            <span class="slot-rank">${idx + 1}</span>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function setFeedback(text, color = "var(--text)") {
-      el.feedbackBox.textContent = text;
-      el.feedbackBox.style.color = color;
-    }
-
-    function submitGuess() {
-      const list = state.currentList;
-      if (!list) return;
-      const raw = el.guessInput.value.trim();
-      if (!raw) return;
-
-      const normGuess = normalizeArabic(raw);
-      const matchedIdx = list.items.findIndex((item, idx) => {
-        if (state.foundIndices.has(idx)) return false;
-        const normItem = normalizeArabic(item);
-        return normItem === normGuess || (normGuess.length >= 3 && normItem.includes(normGuess));
-      });
-
-      if (matchedIdx !== -1) {
-        state.foundIndices.add(matchedIdx);
-        state.scores[state.turn] = (state.scores[state.turn] || 0) + 10;
-        beep(780, 0.11);
-        setFeedback(`إجابة صحيحة! (${list.items[matchedIdx]})`, "var(--ok)");
-        el.guessInput.value = "";
-      } else {
-        state.strikes[state.turn] = (state.strikes[state.turn] || 0) + 1;
-        beep(240, 0.16);
-        setFeedback("تخمين خاطئ!", "var(--bad)");
-        if (state.mode !== "solo") {
-          state.turn = state.turn === 0 ? 1 : 0;
+    function applyFiltersAndRender({ autoSelectFirst = false, pickRandom = false } = {}) {
+      let filtered = getFilteredLists(false);
+      if (!filtered.length && state.category !== "all") {
+        const fallbackPool = getFilteredLists(true);
+        if (fallbackPool.length) {
+          state.category = "all"; renderCategories(); filtered = fallbackPool;
+          setFeedback(`تم التحويل إلى "الكل" لوجود قوائم ${difficultyLabel(state.difficulty)} هناك.`, "var(--warn)");
         }
       }
-
-      renderPlayers();
-      renderQuestion();
+      if ($("shownCountPill")) $("shownCountPill").textContent = `عرض ${filtered.length} من ${state.lists.length}`;
+      renderLibrary(filtered);
+      if (!filtered.length) {
+        state.currentList = null;
+        if ($("qTitle")) $("qTitle").textContent = "لا توجد قوائم مطابقة لهذا المستوى";
+        if ($("answersBoard")) $("answersBoard").innerHTML = `<div class="empty">جرّب تغيير المستوى أو البحث.</div>`;
+        return;
+      }
+      if (pickRandom) {
+        const unseen = filtered.filter(l => !state.recentIds.includes(l.id));
+        const pool = unseen.length ? unseen : filtered;
+        selectList(pool[Math.floor(Math.random() * pool.length)]);
+      } else if (autoSelectFirst) {
+        if (!state.currentList || !filtered.some(l => l.id === state.currentList.id)) selectList(filtered[0]);
+      }
     }
 
-    el.difficultyChips.querySelectorAll("[data-diff]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        state.difficulty = btn.dataset.diff;
-        el.difficultyChips.querySelectorAll("[data-diff]").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        applyFiltersAndRender({ autoSelectFirst: true });
+    function applyListsData(lists) {
+      state.lists = lists;
+      if ($("totalListsPill")) $("totalListsPill").textContent = `القوائم: ${state.lists.length}`;
+      renderCategories();
+      applyFiltersAndRender({ autoSelectFirst: true });
+    }
+
+    function bindEvents() {
+      $("difficultyChips")?.querySelectorAll("[data-diff]").forEach(btn => {
+        btn.onclick = () => {
+          state.difficulty = btn.dataset.diff;
+          $("difficultyChips")?.querySelectorAll("[data-diff]").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          applyFiltersAndRender({ autoSelectFirst: true });
+        };
       });
-    });
 
-    el.modeButtons.querySelectorAll("[data-mode]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        state.mode = btn.dataset.mode;
-        state.turn = 0;
-        el.modeButtons.querySelectorAll("[data-mode]").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        renderPlayers();
+      $("modeButtons")?.querySelectorAll("[data-mode]").forEach(btn => {
+        btn.onclick = () => {
+          state.mode = btn.dataset.mode; state.turn = 0;
+          $("modeButtons")?.querySelectorAll("[data-mode]").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderPlayers();
+        };
       });
-    });
 
-    el.searchInput.addEventListener("input", e => {
-      state.search = e.target.value;
-      applyFiltersAndRender({ autoSelectFirst: false });
-    });
+      if ($("searchInput")) $("searchInput").oninput = e => { state.search = e.target.value; applyFiltersAndRender({ autoSelectFirst: false }); };
 
-    el.submitGuessBtn.addEventListener("click", submitGuess);
-    el.guessInput.addEventListener("keydown", e => {
-      if (e.key === "Enter") submitGuess();
-    });
+      const submitGuess = () => {
+        const list = state.currentList;
+        const input = $("guessInput");
+        if (!list || !input) return;
+        const raw = input.value.trim();
+        if (!raw) return;
+        const normGuess = normalizeArabic(raw);
+        const idx = list.items.findIndex((item, i) => !state.foundIndices.has(i) && (normalizeArabic(item) === normGuess || (normGuess.length >= 3 && normalizeArabic(item).includes(normGuess))));
+        if (idx !== -1) {
+          state.foundIndices.add(idx);
+          state.scores[state.turn] = (state.scores[state.turn] || 0) + 10;
+          setFeedback(`إجابة صحيحة! (${list.items[idx]})`, "var(--ok)");
+          input.value = "";
+        } else {
+          state.strikes[state.turn] = (state.strikes[state.turn] || 0) + 1;
+          setFeedback("تخمين خاطئ!", "var(--bad)");
+          if (state.mode !== "solo") state.turn = state.turn === 0 ? 1 : 0;
+        }
+        renderPlayers(); renderQuestion();
+      };
 
-    el.hintBtn.addEventListener("click", () => {
-      const list = state.currentList;
-      if (!list) return;
-      const nextIdx = list.items.findIndex((_, i) => !state.foundIndices.has(i));
-      if (nextIdx === -1) return;
-      const firstChar = list.items[nextIdx].trim().slice(0, 2);
-      setFeedback(`تلميح للمركز #${nextIdx + 1}: يبدأ بـ "${firstChar}"`, "var(--warn)");
-    });
+      if ($("submitGuessBtn")) $("submitGuessBtn").onclick = submitGuess;
+      if ($("guessInput")) $("guessInput").onkeydown = e => { if (e.key === "Enter") submitGuess(); };
+      if ($("hintBtn")) $("hintBtn").onclick = () => {
+        const list = state.currentList; if (!list) return;
+        const i = list.items.findIndex((_, idx) => !state.foundIndices.has(idx));
+        if (i !== -1) setFeedback(`تلميح للمركز #${i + 1}: يبدأ بـ "${list.items[i].trim().slice(0, 2)}"`, "var(--warn)");
+      };
+      if ($("revealBtn")) $("revealBtn").onclick = () => {
+        const list = state.currentList; if (!list) return;
+        list.items.forEach((_, i) => state.foundIndices.add(i)); renderQuestion();
+      };
+      if ($("restartBtn")) $("restartBtn").onclick = () => { if (state.currentList) selectList(state.currentList); };
+      if ($("randomBtn")) $("randomBtn").onclick = () => applyFiltersAndRender({ pickRandom: true });
+      if ($("soundToggle")) $("soundToggle").onclick = () => {
+        state.sound = !state.sound;
+        $("soundToggle").textContent = state.sound ? "الصوت: شغال" : "الصوت: مكتوم";
+      };
+    }
 
-    el.revealBtn.addEventListener("click", () => {
-      const list = state.currentList;
-      if (!list) return;
-      list.items.forEach((_, i) => state.foundIndices.add(i));
-      renderQuestion();
-    });
+    async function loadData() {
+      bindEvents();
+      applyListsData(sanitizeLists(FALLBACK_LISTS));
 
-    el.restartBtn.addEventListener("click", () => {
-      if (state.currentList) selectList(state.currentList);
-    });
+      const sources = [
+        "./lists_1000.json",
+        "/lists_1000.json",
+        "https://raw.githubusercontent.com/BH1-collab/top10-game/main/lists_1000.json"
+      ];
+      for (const url of sources) {
+        try {
+          const res = await fetch(url, { cache: "no-store" });
+          if (!res.ok) continue;
+          const json = await res.json();
+          const rawArray = Array.isArray(json) ? json : (json?.lists || json?.data || json?.items || []);
+          const parsed = sanitizeLists(rawArray);
+          if (parsed.length) { applyListsData(parsed); return; }
+        } catch (_) {}
+      }
+      setFeedback("تم تشغيل القوائم الاحتياطية (تعذر تحميل lists_1000.json)", "var(--warn)");
+    }
 
-    el.randomBtn.addEventListener("click", () => {
-      applyFiltersAndRender({ pickRandom: true });
-    });
-
-    el.soundToggle.addEventListener("click", () => {
-      state.sound = !state.sound;
-      el.soundToggle.textContent = state.sound ? "الصوت: شغال" : "الصوت: مكتوم";
-    });
-
-    loadData();
+    document.addEventListener("DOMContentLoaded", loadData);
   </script>
 </body>
 </html>
