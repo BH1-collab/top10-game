@@ -131,8 +131,32 @@
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
     }
 
-    .vs-section { display: none; flex-direction: column; gap: 10px; }
-    .vs-section.show { display: flex; }
+    .vs-section, .online-section { display: none; flex-direction: column; gap: 10px; }
+    .vs-section.show, .online-section.show { display: flex; }
+    .online-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .room-input {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: #fff;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      width: 160px;
+      text-transform: uppercase;
+      outline: none;
+    }
+    .room-input:focus { border-color: var(--purple-glow); }
+    .online-status {
+      font-size: 0.86rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
     .vs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     @media (max-width: 720px) { .vs-grid { grid-template-columns: 1fr; } }
 
@@ -360,6 +384,18 @@
 
     <div class="workspace">
       <div class="game-col">
+        <section class="panel online-section" id="onlineSection">
+          <div class="online-controls">
+            <button type="button" class="btn-purple" id="createRoomBtn">إنشاء غرفة</button>
+            <input class="room-input" id="roomCodeInput" placeholder="كود الغرفة" maxlength="8" />
+            <button type="button" class="btn-ghost" id="joinRoomBtn">انضمام</button>
+            <button type="button" class="btn-ghost" id="copyInviteBtn">نسخ رابط الدعوة</button>
+          </div>
+          <div class="online-status" id="onlineStatus">
+            غير متصل — أضف رابط Firebase Realtime DB في FIREBASE_CONFIG لتفعيل المزامنة الحية.
+          </div>
+        </section>
+
         <section class="panel vs-section show" id="vsSection">
           <div class="vs-grid">
             <div class="player-box active" id="p1Box">
@@ -443,12 +479,15 @@
       }
     });
 
-    const STORAGE_KEY = "top10_dark_purple_v3";
     const DIFF_LABELS = { easy: "سهل", medium: "متوسط", hard: "صعب" };
     const TYPE_LABELS = { stat: "إحصائي", opinion: "رأي" };
 
+    const FIREBASE_CONFIG = {
+      databaseURL: "" // مثال: "https://YOUR_PROJECT-default-rtdb.firebaseio.com"
+    };
+
     const FOOTBALL_50 = [
-      { id: 101, category: "كرة القدم", group: "اللاعبون والأساطير", difficulty: "easy", type: "opinion", title: "أفضل 10 لاعبين في تاريخ كرة القدم", items: ["بيليه", "ليونيل ميسي", "كريستيانو رونالدو", "دييغو مارادونا", "يوهان كرويف", "زين الدين زيدان", "رونالدو نازاريو", "ألفريدو دي ستيفانو", "فرانز بيكنباور", "رونالدينيو"], extraAccepted: ["ميشيل بلاتيني", "أندريس إنييستا", "تشافي", "باولو مالديني"] },
+      { id: 101, category: "كرة القدم", group: "اللاعبون والأساطير", difficulty: "easy", type: "opinion", title: "أفضل 10 لاعبين في تاريخ كرة القدم", items: ["بيليه", "ليونيل ميسي", "كريستيانو رونالدو", "دييغو مارادونا", "يوهان كرويف", "زين الدين زيدان", "رونالدو نازاريو", "ألفريدو دي ستيفانو", "فرانز بيكنباور", "رونالدينيو"] },
       { id: 102, category: "كرة القدم", group: "اللاعبون والأساطير", difficulty: "easy", type: "opinion", title: "أفضل 10 مهاجمين في التاريخ", items: ["رونالدو نازاريو", "كريستيانو رونالدو", "ليونيل ميسي", "غيرد مولر", "ماركو فان باستن", "روماريو", "تييري هنري", "لويس سواريز", "روبرت ليفاندوفسكي", "كريم بنزيما"] },
       { id: 103, category: "كرة القدم", group: "اللاعبون والأساطير", difficulty: "medium", type: "opinion", title: "أفضل 10 حراس مرمى في التاريخ", items: ["ليف ياشين", "جانلويجي بوفون", "مانويل نوير", "إيكر كاسياس", "بيتر شمايكل", "أوليفر كان", "دينو زوف", "إدوين فان دير سار", "غوردون بانكس", "تيبو كورتوا"] },
       { id: 104, category: "كرة القدم", group: "اللاعبون والأساطير", difficulty: "medium", type: "opinion", title: "أفضل 10 لاعبي وسط في التاريخ", items: ["تشافي هيرنانديز", "أندريس إنييستا", "زين الدين زيدان", "لوكا مودريتش", "أندريا بيرلو", "توني كروس", "بول سكولز", "ستيفن جيرارد", "ميشيل بلاتيني", "كيفن دي بروين"] },
@@ -640,6 +679,15 @@
       p2Mistakes: 0
     };
 
+    const online = {
+      roomCode: "",
+      slot: 1,
+      clientId: localStorage.getItem("top10_client_id") || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())),
+      pollTimer: null,
+      lastStamp: 0
+    };
+    localStorage.setItem("top10_client_id", online.clientId);
+
     const $ = (id) => document.getElementById(id);
 
     function maxMistakesForMode(mode = state.mode) {
@@ -659,7 +707,64 @@
       state.turn = 1;
     }
 
-    function selectListFromLibrary(id) {
+    function setOnlineStatus(msg) {
+      $("onlineStatus").textContent = msg;
+    }
+
+    function roomUrl(path = "") {
+      const base = FIREBASE_CONFIG.databaseURL.replace(/\/+$/, "");
+      return `${base}/rooms/${encodeURIComponent(online.roomCode)}${path}.json`;
+    }
+
+    async function pushOnlineState(toastMsg = "") {
+      if (state.mode !== "online" || !online.roomCode || !FIREBASE_CONFIG.databaseURL) return;
+      const stamp = Date.now();
+      online.lastStamp = stamp;
+      try {
+        await fetch(roomUrl(""), {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            updatedAt: stamp,
+            updatedBy: online.clientId,
+            toast: toastMsg,
+            state: {
+              currentId: state.currentId,
+              found: state.found,
+              revealed: state.revealed,
+              mistakes: state.mistakes,
+              turn: state.turn,
+              p1Score: state.p1Score,
+              p2Score: state.p2Score,
+              p1Mistakes: state.p1Mistakes,
+              p2Mistakes: state.p2Mistakes,
+              alternateAlways: state.alternateAlways
+            }
+          })
+        });
+      } catch (_) {}
+    }
+
+    function startRoomPolling() {
+      if (online.pollTimer) clearInterval(online.pollTimer);
+      if (!FIREBASE_CONFIG.databaseURL || !online.roomCode) return;
+      online.pollTimer = setInterval(async () => {
+        if (state.mode !== "online" || !online.roomCode) return;
+        try {
+          const res = await fetch(roomUrl(""));
+          const data = await res.json();
+          if (!data || !data.state) return;
+          if (data.updatedBy === online.clientId) return;
+          if ((data.updatedAt || 0) <= online.lastStamp) return;
+          online.lastStamp = data.updatedAt;
+          Object.assign(state, data.state);
+          if (data.toast) $("toast").textContent = data.toast;
+          renderAll();
+        } catch (_) {}
+      }, 1200);
+    }
+
+    function selectListFromLibrary(id, sync = true) {
       const target = FALLBACK.find((x) => x.id === id);
       if (!target) return;
       state.currentId = target.id;
@@ -669,8 +774,10 @@
       $("topicTitle").textContent = target.title;
       $("topicCat").textContent = target.category;
       $("guessInput").value = "";
-      $("toast").textContent = `تم اختيار: ${target.title} (تم تصفير النقاط)`;
+      const msg = `تم اختيار: ${target.title} (تم تصفير النقاط)`;
+      $("toast").textContent = msg;
       renderAll();
+      if (sync) pushOnlineState(msg);
       $("guessInput").focus();
     }
 
@@ -821,6 +928,7 @@
     function renderVs() {
       const vsMaxErr = maxMistakesForMode("vs");
       $("vsSection").classList.toggle("show", state.mode === "vs");
+      $("onlineSection").classList.toggle("show", state.mode === "online");
       $("p1Box").classList.toggle("active", state.turn === 1);
       $("p2Box").classList.toggle("active", state.turn === 2);
       $("p1ScoreText").textContent = `النقاط: ${state.p1Score}`;
@@ -887,10 +995,49 @@
       renderLibrary();
     }
 
+    $("createRoomBtn").onclick = () => {
+      const code = Math.random().toString(36).substring(2, 6).toUpperCase();
+      online.roomCode = code;
+      online.slot = 1;
+      $("roomCodeInput").value = code;
+      if (!FIREBASE_CONFIG.databaseURL) {
+        setOnlineStatus(`تم توليد الغرفة ${code} محلياً — أضف databaseURL لربط الأجهزة عن بُعد.`);
+        return;
+      }
+      setOnlineStatus(`غرفة ${code} جاهزة (أنت اللاعب 1)`);
+      startRoomPolling();
+      pushOnlineState(`تم إنشاء الغرفة ${code}`);
+    };
+
+    $("joinRoomBtn").onclick = () => {
+      const code = $("roomCodeInput").value.trim().toUpperCase();
+      if (!code) return;
+      online.roomCode = code;
+      online.slot = 2;
+      if (!FIREBASE_CONFIG.databaseURL) {
+        setOnlineStatus(`تم تحديد الغرفة ${code} — أضف databaseURL للمزامنة الحية.`);
+        return;
+      }
+      setOnlineStatus(`متصل بالغرفة ${code} (أنت اللاعب 2)`);
+      startRoomPolling();
+    };
+
+    $("copyInviteBtn").onclick = () => {
+      const code = $("roomCodeInput").value.trim().toUpperCase() || online.roomCode;
+      if (!code) return;
+      const url = `${location.origin}${location.pathname}?room=${code}`;
+      navigator.clipboard?.writeText(url);
+      setOnlineStatus(`تم نسخ رابط الدعوة للغرفة ${code}`);
+    };
+
     $("guessForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const raw = $("guessInput").value;
       if (!deepNormalize(raw)) return;
+      if (state.mode === "online" && online.roomCode && state.turn !== online.slot) {
+        $("toast").textContent = "انتظر دورك في الأونلاين";
+        return;
+      }
       const list = currentList();
       const maxErr = maxMistakesForMode();
       const vsMaxErr = maxMistakesForMode("vs");
@@ -912,6 +1059,7 @@
       $("guessInput").value = "";
       checkAndHandleRoundEnd();
       renderAll();
+      pushOnlineState($("toast").textContent);
     });
 
     $("hintBtn").onclick = () => {
@@ -921,6 +1069,7 @@
         state.revealed.push(idx);
         checkAndHandleRoundEnd();
         renderAll();
+        pushOnlineState("تم كشف تلميح");
       }
     };
 
@@ -931,6 +1080,7 @@
       });
       checkAndHandleRoundEnd();
       renderAll();
+      pushOnlineState("تم كشف الباقي");
     };
 
     $("resetBtn").onclick = () => selectListFromLibrary(state.currentId);
@@ -944,6 +1094,7 @@
     $("ruleToggleBtn").onclick = () => {
       state.alternateAlways = !state.alternateAlways;
       renderVs();
+      pushOnlineState();
     };
 
     $("modesBar").querySelectorAll("button").forEach((btn) => {
@@ -965,6 +1116,13 @@
       state.search = e.target.value;
       renderLibrary();
     });
+
+    const urlRoom = new URLSearchParams(location.search).get("room");
+    if (urlRoom) {
+      $("roomCodeInput").value = urlRoom.toUpperCase();
+      online.roomCode = urlRoom.toUpperCase();
+      online.slot = 2;
+    }
 
     renderAll();
   </script>
