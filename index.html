@@ -366,4 +366,355 @@
       feedbackBox: document.getElementById("feedbackBox"),
       answersBoard: document.getElementById("answersBoard"),
       soundToggle: document.getElementById("soundToggle"),
-      hintBtn: document.getElementById("hint
+      hintBtn: document.getElementById("hintBtn"),
+      revealBtn: document.getElementById("revealBtn"),
+      restartBtn: document.getElementById("restartBtn"),
+      randomBtn: document.getElementById("randomBtn")
+    };
+
+    function normalizeArabic(str = "") {
+      return String(str)
+        .toLowerCase()
+        .replace(/[إأآا]/g, "ا")
+        .replace(/ى/g, "ي")
+        .replace(/ة/g, "ه")
+        .replace(/ؤ/g, "و")
+        .replace(/ئ/g, "ي")
+        .replace(/[\u064B-\u065F\u0670]/g, "")
+        .replace(/[^\p{L}\p{N}\s]+/gu, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function normalizeDifficulty(raw) {
+      const s = normalizeArabic(String(raw ?? "")).toLowerCase();
+      if (["easy", "سهل", "مبتدئ", "بسيط"].includes(s)) return "easy";
+      if (["medium", "med", "متوسط", "متوسطة", "معتدل"].includes(s)) return "medium";
+      if (["hard", "صعب", "صعبة", "خبير"].includes(s)) return "hard";
+      return "medium";
+    }
+
+    function difficultyLabel(diff) {
+      if (diff === "easy") return "سهل";
+      if (diff === "hard") return "صعب";
+      return "متوسط";
+    }
+
+    function beep(freq = 640, duration = 0.09) {
+      if (!state.sound) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.value = freq;
+        gain.gain.value = 0.06;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    function sanitizeLists(rawLists) {
+      if (!Array.isArray(rawLists)) return [];
+      return rawLists
+        .map((item, idx) => {
+          const rawItems = Array.isArray(item?.items)
+            ? item.items
+            : Array.isArray(item?.answers)
+              ? item.answers
+              : [];
+          const items = rawItems
+            .map(v => (typeof v === "string" ? v : v?.name || v?.title || ""))
+            .filter(Boolean)
+            .slice(0, 10);
+          if (items.length < 3) return null;
+          return {
+            id: String(item.id ?? `list-${idx}`),
+            title: String(item.title ?? `قائمة #${idx + 1}`),
+            category: String(item.category ?? "منوعات").trim() || "منوعات",
+            difficulty: normalizeDifficulty(item.difficulty ?? item.level ?? "medium"),
+            type: String(item.type ?? "إحصاء").trim() || "إحصاء",
+            items
+          };
+        })
+        .filter(Boolean);
+    }
+
+    function applyListsData(lists, statusNote = "") {
+      state.lists = lists;
+      el.totalListsPill.textContent = `القوائم: ${state.lists.length}`;
+      renderCategories();
+      applyFiltersAndRender({ autoSelectFirst: true });
+      if (statusNote) setFeedback(statusNote, "var(--warn)");
+    }
+
+    async function loadData() {
+      applyListsData(sanitizeLists(FALLBACK_LISTS));
+
+      const sources = [
+        "./lists_1000.json",
+        "/lists_1000.json",
+        "https://raw.githubusercontent.com/BH1-collab/top10-game/main/lists_1000.json"
+      ];
+
+      for (const url of sources) {
+        try {
+          const res = await fetch(url, { cache: "no-store" });
+          if (!res.ok) continue;
+          const json = await res.json();
+          const rawArray = Array.isArray(json)
+            ? json
+            : (json?.lists || json?.data || json?.items || []);
+          const parsed = sanitizeLists(rawArray);
+          if (parsed.length) {
+            applyListsData(parsed);
+            return;
+          }
+        } catch (_) {}
+      }
+
+      setFeedback("تم تشغيل القوائم الاحتياطية (تأكد من وجود lists_1000.json في مسار النشر)", "var(--warn)");
+    }
+
+    function renderCategories() {
+      const categories = ["all", ...new Set(state.lists.map(l => l.category))];
+      el.categoryChips.innerHTML = "";
+      categories.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.className = "chip" + (state.category === cat ? " active" : "");
+        btn.textContent = cat === "all" ? "الكل" : cat;
+        btn.addEventListener("click", () => {
+          state.category = cat;
+          renderCategories();
+          applyFiltersAndRender({ autoSelectFirst: true });
+        });
+        el.categoryChips.appendChild(btn);
+      });
+    }
+
+    function getFilteredLists(ignoreCategory = false) {
+      const q = normalizeArabic(state.search);
+      return state.lists.filter(list => {
+        const catOk = ignoreCategory || state.category === "all" || list.category === state.category;
+        const diffOk = state.difficulty === "all" || list.difficulty === state.difficulty;
+        const searchOk = !q || normalizeArabic(`${list.title} ${list.category}`).includes(q);
+        return catOk && diffOk && searchOk;
+      });
+    }
+
+    function pickNextFromPool(pool) {
+      if (!pool.length) return null;
+      const unseen = pool.filter(l => !state.recentIds.includes(l.id));
+      const candidates = unseen.length ? unseen : pool;
+      return candidates[Math.floor(Math.random() * candidates.length)];
+    }
+
+    function applyFiltersAndRender({ autoSelectFirst = false, pickRandom = false } = {}) {
+      let filtered = getFilteredLists(false);
+
+      if (!filtered.length && state.category !== "all") {
+        const fallbackPool = getFilteredLists(true);
+        if (fallbackPool.length) {
+          state.category = "all";
+          renderCategories();
+          filtered = fallbackPool;
+          setFeedback(`تم التحويل إلى "الكل" لوجود قوائم ${difficultyLabel(state.difficulty)} هناك.`, "var(--warn)");
+        }
+      }
+
+      el.shownCountPill.textContent = `عرض ${filtered.length} من ${state.lists.length}`;
+      renderLibrary(filtered);
+
+      if (!filtered.length) {
+        state.currentList = null;
+        el.qTitle.textContent = "لا توجد قوائم مطابقة لهذا المستوى";
+        el.answersBoard.innerHTML = `<div class="empty">جرّب تغيير المستوى أو البحث.</div>`;
+        return;
+      }
+
+      if (pickRandom) {
+        selectList(pickNextFromPool(filtered));
+      } else if (autoSelectFirst) {
+        const stillInFiltered = state.currentList && filtered.some(l => l.id === state.currentList.id);
+        if (!stillInFiltered) {
+          selectList(filtered[0]);
+        }
+      }
+    }
+
+    function renderLibrary(filtered) {
+      el.libraryList.innerHTML = "";
+      if (!filtered.length) {
+        el.libraryList.innerHTML = `<div class="empty">لا توجد نتائج</div>`;
+        return;
+      }
+
+      filtered.slice(0, 120).forEach(list => {
+        const btn = document.createElement("button");
+        btn.className = "list-item" + (state.currentList?.id === list.id ? " active" : "");
+        btn.innerHTML = `
+          <div class="badges">
+            <span class="badge">${list.category}</span>
+            <span class="badge">${difficultyLabel(list.difficulty)}</span>
+            <span class="badge">${list.type}</span>
+          </div>
+          <div class="list-title">${list.title}</div>
+        `;
+        btn.addEventListener("click", () => selectList(list));
+        el.libraryList.appendChild(btn);
+      });
+    }
+
+    function selectList(list) {
+      if (!list) return;
+      state.currentList = list;
+      state.recentIds = [list.id, ...state.recentIds.filter(id => id !== list.id)].slice(0, 25);
+      state.foundIndices = new Set();
+      state.turn = 0;
+      state.strikes = [0, 0];
+      el.guessInput.value = "";
+      setFeedback("", "");
+      renderPlayers();
+      renderQuestion();
+      renderLibrary(getFilteredLists(false));
+    }
+
+    function renderPlayers() {
+      const names = state.mode === "solo"
+        ? ["اللاعب 1"]
+        : ["اللاعب 1", "اللاعب 2"];
+
+      el.playersBar.innerHTML = names.map((name, idx) => {
+        const isTurn = state.mode !== "solo" && state.turn === idx;
+        const xCount = "✕".repeat(state.strikes[idx] || 0) || "—";
+        return `
+          <div class="player-box ${isTurn ? "turn" : ""}">
+            <div><strong>${name}</strong> ${isTurn ? "• الدور" : ""}</div>
+            <div>النقاط: <strong>${state.scores[idx] || 0}</strong></div>
+            <div class="strikes">${xCount}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderQuestion() {
+      const list = state.currentList;
+      if (!list) return;
+
+      el.qCategoryBadge.textContent = list.category;
+      el.qDiffBadge.textContent = `المستوى: ${difficultyLabel(list.difficulty)}`;
+      el.qTypeBadge.textContent = `النوع: ${list.type}`;
+      el.qTitle.textContent = list.title;
+      el.foundProgress.textContent = `وجدت ${state.foundIndices.size} من ${list.items.length}`;
+
+      el.answersBoard.innerHTML = list.items.map((item, idx) => {
+        const revealed = state.foundIndices.has(idx);
+        return `
+          <div class="slot ${revealed ? "found" : ""}">
+            <span>${revealed ? item : "••••••••••••"}</span>
+            <span class="slot-rank">${idx + 1}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function setFeedback(text, color = "var(--text)") {
+      el.feedbackBox.textContent = text;
+      el.feedbackBox.style.color = color;
+    }
+
+    function submitGuess() {
+      const list = state.currentList;
+      if (!list) return;
+      const raw = el.guessInput.value.trim();
+      if (!raw) return;
+
+      const normGuess = normalizeArabic(raw);
+      const matchedIdx = list.items.findIndex((item, idx) => {
+        if (state.foundIndices.has(idx)) return false;
+        const normItem = normalizeArabic(item);
+        return normItem === normGuess || (normGuess.length >= 3 && normItem.includes(normGuess));
+      });
+
+      if (matchedIdx !== -1) {
+        state.foundIndices.add(matchedIdx);
+        state.scores[state.turn] = (state.scores[state.turn] || 0) + 10;
+        beep(780, 0.11);
+        setFeedback(`إجابة صحيحة! (${list.items[matchedIdx]})`, "var(--ok)");
+        el.guessInput.value = "";
+      } else {
+        state.strikes[state.turn] = (state.strikes[state.turn] || 0) + 1;
+        beep(240, 0.16);
+        setFeedback("تخمين خاطئ!", "var(--bad)");
+        if (state.mode !== "solo") {
+          state.turn = state.turn === 0 ? 1 : 0;
+        }
+      }
+
+      renderPlayers();
+      renderQuestion();
+    }
+
+    el.difficultyChips.querySelectorAll("[data-diff]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.difficulty = btn.dataset.diff;
+        el.difficultyChips.querySelectorAll("[data-diff]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        applyFiltersAndRender({ autoSelectFirst: true });
+      });
+    });
+
+    el.modeButtons.querySelectorAll("[data-mode]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.mode = btn.dataset.mode;
+        state.turn = 0;
+        el.modeButtons.querySelectorAll("[data-mode]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderPlayers();
+      });
+    });
+
+    el.searchInput.addEventListener("input", e => {
+      state.search = e.target.value;
+      applyFiltersAndRender({ autoSelectFirst: false });
+    });
+
+    el.submitGuessBtn.addEventListener("click", submitGuess);
+    el.guessInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") submitGuess();
+    });
+
+    el.hintBtn.addEventListener("click", () => {
+      const list = state.currentList;
+      if (!list) return;
+      const nextIdx = list.items.findIndex((_, i) => !state.foundIndices.has(i));
+      if (nextIdx === -1) return;
+      const firstChar = list.items[nextIdx].trim().slice(0, 2);
+      setFeedback(`تلميح للمركز #${nextIdx + 1}: يبدأ بـ "${firstChar}"`, "var(--warn)");
+    });
+
+    el.revealBtn.addEventListener("click", () => {
+      const list = state.currentList;
+      if (!list) return;
+      list.items.forEach((_, i) => state.foundIndices.add(i));
+      renderQuestion();
+    });
+
+    el.restartBtn.addEventListener("click", () => {
+      if (state.currentList) selectList(state.currentList);
+    });
+
+    el.randomBtn.addEventListener("click", () => {
+      applyFiltersAndRender({ pickRandom: true });
+    });
+
+    el.soundToggle.addEventListener("click", () => {
+      state.sound = !state.sound;
+      el.soundToggle.textContent = state.sound ? "الصوت: شغال" : "الصوت: مكتوم";
+    });
+
+    loadData();
+  </script>
+</body>
+</html>
