@@ -174,7 +174,7 @@
     }
     .player-box.active .turn-tag { display: inline-block; }
     .player-bottom { display: flex; align-items: center; justify-content: space-between; font-size: 0.9rem; color: var(--muted); font-weight: 700; }
-    .dots { display: flex; gap: 5px; }
+    .dots { display: flex; gap: 5px; flex-wrap: wrap; }
     .dot {
       width: 20px; height: 20px; border-radius: 50%;
       border: 1px solid rgba(255, 255, 255, 0.14);
@@ -404,7 +404,7 @@
         <div class="meta-line">
           <div id="foundText">وجدت 0 من 10</div>
           <div style="display:flex;align-items:center;gap:8px;">
-            <span id="soloErrLabel">الأخطاء (0/3)</span>
+            <span id="soloErrLabel">الأخطاء (0/5)</span>
             <div class="dots" id="soloDots"></div>
           </div>
         </div>
@@ -642,6 +642,10 @@
 
     const $ = (id) => document.getElementById(id);
 
+    function maxMistakesForMode(mode = state.mode) {
+      return mode === "vs" ? 3 : 5;
+    }
+
     function currentList() {
       return FALLBACK.find((x) => x.id === state.currentId) || FALLBACK[0];
     }
@@ -672,12 +676,13 @@
 
     function checkAndHandleRoundEnd() {
       const list = currentList();
+      const maxErr = maxMistakesForMode();
       const totalDone = state.found.length + state.revealed.length;
       const roundFinishedByAnswers = totalDone >= list.items.length;
       const roundFinishedByMistakes =
         state.mode === "vs"
-          ? (state.p1Mistakes >= 3 && state.p2Mistakes >= 3) || state.mistakes >= 3
-          : state.mistakes >= 3;
+          ? (state.p1Mistakes >= maxErr && state.p2Mistakes >= maxErr) || state.mistakes >= maxErr
+          : state.mistakes >= maxErr;
 
       if (roundFinishedByAnswers || roundFinishedByMistakes) {
         const winnerText =
@@ -791,6 +796,7 @@
 
     function renderSlots() {
       const list = currentList();
+      const maxErr = maxMistakesForMode();
       const grid = $("slotsGrid");
       grid.innerHTML = "";
       for (let i = 0; i < 10; i++) {
@@ -808,18 +814,19 @@
         grid.appendChild(slot);
       }
       $("foundText").textContent = `وجدت ${state.found.length} من 10`;
-      $("soloErrLabel").textContent = `الأخطاء (${state.mistakes}/3)`;
-      renderDots($("soloDots"), state.mistakes, 3);
+      $("soloErrLabel").textContent = `الأخطاء (${state.mistakes}/${maxErr})`;
+      renderDots($("soloDots"), state.mistakes, maxErr);
     }
 
     function renderVs() {
+      const vsMaxErr = maxMistakesForMode("vs");
       $("vsSection").classList.toggle("show", state.mode === "vs");
       $("p1Box").classList.toggle("active", state.turn === 1);
       $("p2Box").classList.toggle("active", state.turn === 2);
       $("p1ScoreText").textContent = `النقاط: ${state.p1Score}`;
       $("p2ScoreText").textContent = `النقاط: ${state.p2Score}`;
-      renderDots($("p1Dots"), state.p1Mistakes, 3);
-      renderDots($("p2Dots"), state.p2Mistakes, 3);
+      renderDots($("p1Dots"), state.p1Mistakes, vsMaxErr);
+      renderDots($("p2Dots"), state.p2Mistakes, vsMaxErr);
       $("ruleLabel").textContent = state.alternateAlways ? "تبديل الدور دائماً" : "استمرار الدور عند الصح";
     }
 
@@ -885,6 +892,8 @@
       const raw = $("guessInput").value;
       if (!deepNormalize(raw)) return;
       const list = currentList();
+      const maxErr = maxMistakesForMode();
+      const vsMaxErr = maxMistakesForMode("vs");
       const idx = list.items.findIndex(
         (item, i) => !state.found.includes(i) && !state.revealed.includes(i) && isAnswerMatch(raw, item)
       );
@@ -894,9 +903,9 @@
         $("toast").textContent = `صح! ${list.items[idx]}`;
         if (state.alternateAlways) state.turn = state.turn === 1 ? 2 : 1;
       } else {
-        state.mistakes = Math.min(3, state.mistakes + 1);
-        if (state.turn === 1) state.p1Mistakes = Math.min(3, state.p1Mistakes + 1);
-        else state.p2Mistakes = Math.min(3, state.p2Mistakes + 1);
+        state.mistakes = Math.min(maxErr, state.mistakes + 1);
+        if (state.turn === 1) state.p1Mistakes = Math.min(vsMaxErr, state.p1Mistakes + 1);
+        else state.p2Mistakes = Math.min(vsMaxErr, state.p2Mistakes + 1);
         $("toast").textContent = "تخمين خاطئ";
         state.turn = state.turn === 1 ? 2 : 1;
       }
@@ -942,7 +951,8 @@
         $("modesBar").querySelectorAll("button").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         state.mode = btn.dataset.mode;
-        renderVs();
+        state.mistakes = Math.min(state.mistakes, maxMistakesForMode());
+        renderAll();
       };
     });
 
