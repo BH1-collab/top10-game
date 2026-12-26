@@ -353,7 +353,7 @@
         <button type="button" data-mode="online">أون لاين</button>
       </div>
       <div class="stats">
-        <div class="pill" id="countPill">القوائم: 56</div>
+        <div class="pill" id="countPill">القوائم: 202</div>
         <div class="pill" id="soundBtn" style="cursor:pointer;">🔊 الصوت: شغال</div>
       </div>
     </header>
@@ -391,9 +391,9 @@
         </section>
 
         <div class="panel topic-card">
-          <span class="cat-chip" id="topicCat">كرة القدم</span>
+          <span class="cat-chip" id="topicCat">الألعاب</span>
           <div class="meta-badges" id="topicMetaBadges"></div>
-          <h1 class="topic-title" id="topicTitle">أفضل 10 لاعبين في تاريخ كرة القدم</h1>
+          <h1 class="topic-title" id="topicTitle">أكثر 10 ألعاب مبيعاً بالسعودية</h1>
         </div>
 
         <form class="guess-row" id="guessForm">
@@ -500,10 +500,90 @@
       { id: 150, category: "كرة القدم", group: "كرة القدم العربية والسعودية", difficulty: "easy", type: "opinion", title: "أفضل 10 لاعبين لعبوا للنصر", items: ["ماجد عبدالله", "فهد الهريفي", "يوسف خميس", "محيسن الجمعان", "محمد السهلاوي", "حسين عبدالغني", "كريستيانو رونالدو", "عبدالرزاق حمدالله", "ساديو ماني", "أوتافيو"] }
     ];
 
+    const GAMING_BASE_TOPICS = {
+      easy: [
+        "أكثر 10 ألعاب مبيعاً بالسعودية",
+        "أشهر 10 ألعاب عالمية في التاريخ",
+        "أشهر 10 شخصيات في عالم الألعاب",
+        "أفضل 10 ألعاب عالم مفتوح",
+        "أشهر 10 ألعاب شوتر (FPS)",
+        "أفضل 10 ألعاب سيارات وسباقات",
+        "أشهر 10 ألعاب جماعية مع الأخويا",
+        "أفضل 10 ألعاب رعب مشهورة",
+        "أشهر 10 ألعاب قتال (Fighting)",
+        "أفضل 10 ألعاب بقاء (Survival)"
+      ],
+      medium: [
+        "أفضل 10 ألعاب RPG في التاريخ",
+        "أشهر 10 ألعاب على PlayStation 2",
+        "أفضل 10 ألعاب قصصية مؤثرة",
+        "أشهر 10 ألعاب إلكترونية (Esports)",
+        "أفضل 10 ألعاب ألغاز وتفكير",
+        "أشهر 10 ألعاب منصات (Platformers)",
+        "أفضل 10 ألعاب استراتيجية",
+        "أشهر 10 ألعاب محاكاة (Simulator)",
+        "أفضل 10 سلاسل ألعاب لم تحصل على جزء جديد",
+        "أشهر 10 ألعاب أونلاين مجانية"
+      ],
+      hard: [
+        "أصعب 10 ألعاب في التاريخ",
+        "أشهر 10 زعماء (Bosses) في الألعاب",
+        "أفضل 10 محركات ألعاب للمطورين",
+        "أشهر 10 ألعاب أُلغيت قبل الإصدار",
+        "أفضل 10 ألعاب سولز ولايك (Soulslike)",
+        "أشهر 10 ألعاب إندي (Indie) عبقرية",
+        "أفضل 10 مقطوعات موسيقية في الألعاب",
+        "أشهر 10 ألعاب تاريخية من التسعينات",
+        "أفضل 10 ألعاب تقمص أدوار يابانية (JRPG)",
+        "أشهر 10 ألعاب ذات نهايات متعددة"
+      ]
+    };
+
+    const GAMING_ITEMS_BANK = [
+      "GTA V", "Minecraft", "Red Dead Redemption 2", "Fortnite", "EA FC",
+      "God of War", "Elden Ring", "The Witcher 3", "Call of Duty", "Spider-Man",
+      "Zelda: Breath of the Wild", "Cyberpunk 2077", "Resident Evil 4", "Dark Souls III",
+      "Rocket League", "Tekken 8", "Street Fighter 6", "Valorant", "Counter-Strike 2",
+      "Apex Legends", "Overwatch 2", "Portal 2", "Hollow Knight", "Celeste",
+      "Bloodborne", "Sekiro", "Persona 5", "Final Fantasy VII", "Metal Gear Solid V",
+      "Halo Infinite", "Forza Horizon 5", "Gran Turismo 7", "Monster Hunter World",
+      "Baldur's Gate 3", "Skyrim", "Fallout 4", "Bioshock", "Silent Hill 2",
+      "Among Us", "Fall Guys", "League of Legends", "Dota 2", "PUBG",
+      "Terraria", "Stardew Valley", "Subnautica", "Hades", "Cuphead", "Alan Wake 2"
+    ];
+
+    function createGamingLists50PerLevel() {
+      const generated = [];
+      let idCounter = 500;
+      ["easy", "medium", "hard"].forEach((difficulty) => {
+        const topics = GAMING_BASE_TOPICS[difficulty];
+        for (let i = 0; i < 50; i++) {
+          const base = topics[i % topics.length];
+          const part = Math.floor(i / topics.length) + 1;
+          const title = part === 1 ? base : `${base} — جزء ${part}`;
+          const offset = (i * 3) % GAMING_ITEMS_BANK.length;
+          const items = Array.from({ length: 10 }, (_, k) =>
+            GAMING_ITEMS_BANK[(offset + k) % GAMING_ITEMS_BANK.length]
+          );
+          generated.push({
+            id: idCounter++,
+            category: "الألعاب",
+            group: "مكتبة الألعاب",
+            difficulty,
+            type: difficulty === "hard" ? "stat" : "opinion",
+            title,
+            items
+          });
+        }
+      });
+      return generated;
+    }
+
     const FALLBACK = [
       { id: 1, category: "الألعاب", difficulty: "easy", type: "opinion", title: "أكثر 10 ألعاب مبيعاً بالسعودية", items: ["GTA V", "EA FC", "Minecraft", "Call of Duty", "Red Dead Redemption 2", "Fortnite", "Rocket League", "Tekken", "God of War", "Spider-Man"] },
       { id: 2, category: "كرة القدم", difficulty: "easy", type: "stat", title: "أشهر 10 أندية فوزاً بدوري أبطال أوروبا", items: ["ريال مدريد", "ميلان", "بايرن ميونخ", "ليفربول", "برشلونة", "أياكس", "إنتر ميلان", "مانشستر يونايتد", "يوفنتوس", "بورتو"] },
-      ...FOOTBALL_50
+      ...FOOTBALL_50,
+      ...createGamingLists50PerLevel()
     ];
 
     const state = {
@@ -530,7 +610,6 @@
       return FALLBACK.find((x) => x.id === state.currentId) || FALLBACK[0];
     }
 
-    // الإضافة المطلوبة: عند الضغط على أي عنصر في اليسار يظهر نفس السؤال في المنتصف
     function selectListFromLibrary(id) {
       const target = FALLBACK.find((x) => x.id === id);
       if (!target) return;
