@@ -540,17 +540,31 @@
     };
 
     const GAMING_ITEMS_BANK = [
-      "GTA V", "Minecraft", "Red Dead Redemption 2", "Fortnite", "EA FC",
-      "God of War", "Elden Ring", "The Witcher 3", "Call of Duty", "Spider-Man",
-      "Zelda: Breath of the Wild", "Cyberpunk 2077", "Resident Evil 4", "Dark Souls III",
-      "Rocket League", "Tekken 8", "Street Fighter 6", "Valorant", "Counter-Strike 2",
-      "Apex Legends", "Overwatch 2", "Portal 2", "Hollow Knight", "Celeste",
-      "Bloodborne", "Sekiro", "Persona 5", "Final Fantasy VII", "Metal Gear Solid V",
-      "Halo Infinite", "Forza Horizon 5", "Gran Turismo 7", "Monster Hunter World",
-      "Baldur's Gate 3", "Skyrim", "Fallout 4", "Bioshock", "Silent Hill 2",
-      "Among Us", "Fall Guys", "League of Legends", "Dota 2", "PUBG",
-      "Terraria", "Stardew Valley", "Subnautica", "Hades", "Cuphead", "Alan Wake 2"
+      "قراند 5", "ماينكرافت", "ريد ديد ريدمبشن 2", "فورتنايت", "إي إيه إف سي",
+      "قود أوف وار", "إلدن رينغ", "ذا ويتشر 3", "كول أوف ديوتي", "سبايدر مان",
+      "زيلدا: نفس البرية", "سايبربانك 2077", "ريزيدنت إيفل 4", "دارك سولز 3",
+      "روكيت ليغ", "تيكن 8", "ستريت فايتر 6", "فالورانت", "كونتر سترايك 2",
+      "أبيكس ليجندز", "أوفر واتش 2", "بورتال 2", "هولو نايت", "سيليست",
+      "بلودبورن", "سيكيرو", "بيرسونا 5", "فاينل فانتسي 7", "ميتال غير سوليد 5",
+      "هيلو إنفينيت", "فورزا هورايزن 5", "غران توريزمو 7", "مونستر هنتر وورلد",
+      "بالدورز غيت 3", "سكايرم", "فول آوت 4", "بايوشوك", "سايلنت هيل 2",
+      "أمونغ أس", "فول غايز", "ليغ أوف ليجندز", "دوتا 2", "ببجي",
+      "تيراريا", "ستارديو فالي", "سابنوتيكا", "هاديس", "كاب هيد", "آلان ويك 2"
     ];
+
+    const ALIASES = {
+      "gta v": "قراند 5",
+      "gta 5": "قراند 5",
+      "minecraft": "ماينكرافت",
+      "fortnite": "فورتنايت",
+      "god of war": "قود أوف وار",
+      "elden ring": "إلدن رينغ",
+      "ea fc": "إي إيه إف سي",
+      "red dead redemption 2": "ريد ديد ريدمبشن 2",
+      "spider-man": "سبايدر مان",
+      "the witcher 3": "ذا ويتشر 3",
+      "call of duty": "كول أوف ديوتي"
+    };
 
     function createGamingLists50PerLevel() {
       const generated = [];
@@ -580,7 +594,7 @@
     }
 
     const FALLBACK = [
-      { id: 1, category: "الألعاب", difficulty: "easy", type: "opinion", title: "أكثر 10 ألعاب مبيعاً بالسعودية", items: ["GTA V", "EA FC", "Minecraft", "Call of Duty", "Red Dead Redemption 2", "Fortnite", "Rocket League", "Tekken", "God of War", "Spider-Man"] },
+      { id: 1, category: "الألعاب", difficulty: "easy", type: "opinion", title: "أكثر 10 ألعاب مبيعاً بالسعودية", items: ["قراند 5", "إي إيه إف سي", "ماينكرافت", "كول أوف ديوتي", "ريد ديد ريدمبشن 2", "فورتنايت", "روكيت ليغ", "تيكن 8", "قود أوف وار", "سبايدر مان"] },
       { id: 2, category: "كرة القدم", difficulty: "easy", type: "stat", title: "أشهر 10 أندية فوزاً بدوري أبطال أوروبا", items: ["ريال مدريد", "ميلان", "بايرن ميونخ", "ليفربول", "برشلونة", "أياكس", "إنتر ميلان", "مانشستر يونايتد", "يوفنتوس", "بورتو"] },
       ...FOOTBALL_50,
       ...createGamingLists50PerLevel()
@@ -636,6 +650,11 @@
         .replace(/ى/g, "ي")
         .replace(/\s+/g, " ")
         .trim();
+    }
+
+    function normalizeGuess(s) {
+      const n = normalize(s);
+      return ALIASES[n] ? normalize(ALIASES[n]) : n;
     }
 
     function renderDots(container, count, max = 3) {
@@ -753,7 +772,7 @@
 
     $("guessForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      const val = normalize($("guessInput").value);
+      const val = normalizeGuess($("guessInput").value);
       if (!val) return;
       const list = currentList();
       const idx = list.items.findIndex(
