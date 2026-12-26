@@ -345,8 +345,7 @@
       turn: 0,
       scores: [0, 0],
       strikes: [0, 0],
-      sound: true,
-      autoSwitchOnDifficulty: true
+      sound: true
     };
 
     const el = {
@@ -420,7 +419,15 @@
       if (!Array.isArray(rawLists)) return [];
       return rawLists
         .map((item, idx) => {
-          const items = Array.isArray(item.items) ? item.items.slice(0, 10) : [];
+          const rawItems = Array.isArray(item?.items)
+            ? item.items
+            : Array.isArray(item?.answers)
+              ? item.answers
+              : [];
+          const items = rawItems
+            .map(v => (typeof v === "string" ? v : v?.name || v?.title || ""))
+            .filter(Boolean)
+            .slice(0, 10);
           if (items.length < 3) return null;
           return {
             id: String(item.id ?? `list-${idx}`),
@@ -434,20 +441,32 @@
         .filter(Boolean);
     }
 
+    function applyListsData(lists, statusNote = "") {
+      state.lists = lists;
+      el.totalListsPill.textContent = `القوائم: ${state.lists.length}`;
+      renderCategories();
+      applyFiltersAndRender({ autoSelectFirst: true });
+      if (statusNote) setFeedback(statusNote, "var(--warn)");
+    }
+
     async function loadData() {
+      applyListsData(sanitizeLists(FALLBACK_LISTS));
+
       try {
         const res = await fetch("./lists_1000.json", { cache: "no-store" });
         if (!res.ok) throw new Error("HTTP " + res.status);
         const json = await res.json();
-        const parsed = sanitizeLists(Array.isArray(json) ? json : json.lists);
-        state.lists = parsed.length ? parsed : sanitizeLists(FALLBACK_LISTS);
-      } catch (_) {
-        state.lists = sanitizeLists(FALLBACK_LISTS);
-      }
+        const rawArray = Array.isArray(json)
+          ? json
+          : (json?.lists || json?.data || json?.items || []);
+        const parsed = sanitizeLists(rawArray);
+        if (!parsed.length) throw new Error("lists_1000.json فارغ أو صيغته مختلفة");
 
-      el.totalListsPill.textContent = `القوائم: ${state.lists.length}`;
-      renderCategories();
-      applyFiltersAndRender({ autoSelectFirst: true });
+        applyListsData(parsed);
+      } catch (err) {
+        console.error("فشل تحميل lists_1000.json:", err);
+        setFeedback("تم تشغيل القوائم الاحتياطية (تعذر قراءة lists_1000.json)", "var(--warn)");
+      }
     }
 
     function renderCategories() {
@@ -486,7 +505,6 @@
     function applyFiltersAndRender({ autoSelectFirst = false, pickRandom = false } = {}) {
       let filtered = getFilteredLists(false);
 
-      // لو المستوى المتوسط (أو غيره) ما لقى نتيجة داخل القسم المحدد فقط، نوسّع البحث لبقية الأقسام
       if (!filtered.length && state.category !== "all") {
         const fallbackPool = getFilteredLists(true);
         if (fallbackPool.length) {
@@ -556,10 +574,10 @@
 
     function renderPlayers() {
       const names = state.mode === "solo"
-        ? ["اللاعب"]
+        ? ["اللاعب 1"]
         : state.mode === "vs"
           ? ["اللاعب 1", "اللاعب 2"]
-          : ["أنت (أون لاين)", "المنافس"];
+          : ["اللاعب 1", "اللاعب 2"];
 
       el.playersBar.innerHTML = names.map((name, idx) => {
         const isTurn = state.mode !== "solo" && state.turn === idx;
@@ -632,7 +650,6 @@
       renderQuestion();
     }
 
-    // أحداث أزرار المستويات — تغيير فوري وتلقائي للقائمة
     el.difficultyChips.querySelectorAll("[data-diff]").forEach(btn => {
       btn.addEventListener("click", () => {
         state.difficulty = btn.dataset.diff;
